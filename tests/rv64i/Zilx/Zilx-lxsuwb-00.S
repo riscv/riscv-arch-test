@@ -16,7 +16,7 @@
 ##### END_TEST_CONFIG #####
 
 // Define the size of the signature region
-#define SIGUPD_COUNT 202
+#define SIGUPD_COUNT 308
 
 // Extra defines (if needed) to enable trap handlers, fpu, vector, etc.
 #define RVTEST_EXPERIMENTAL
@@ -2365,6 +2365,1194 @@ Zilx_lxsuwb_cg_cp_custom_zilx_aliases_zero_base:
   RVTEST_SIGUPD(x1, x5, x4, x23, Zilx_lxsuwb_cg_cp_custom_zilx_aliases_zero_base, Zilx_lxsuwb_cg_cp_custom_zilx_aliases_zero_base_str)
 zilx_zero_base_skip_191:
 
+/////////////////////////////////
+// cp_hazard_rs1
+/////////////////////////////////
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner addi rd, IUT lxsuwb rs1, delay 0
+  RVTEST_TESTDATA_LOAD_INT(x10, x28) # load rs1: x28 = 0x9890fd21ffae62f9
+  RVTEST_TESTDATA_LOAD_INT(x10, x11) # load index: x11 = 0x4519ff593d21f623
+  addi x24, x10, 0 # copy target address into base
+  slli x18, x11, 32 # discard the upper 32 index bits
+  srli x18, x18, 32 # zero-extend the 32-bit index
+  sub x24, x24, x18 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+  mv x28, x11 # the producer copies the value
+  xori x11, x11, 8 # stale pointer, AVL or SEW
+  nop # vary the pair's fetch alignment
+Zilx_lxsuwb_cg_cp_hazard_rs1_raw_alu_d0:
+  addi x11, x28, 0 # perform operation
+  lxsuwb x20, (x24), x11
+  # Check if x20 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x20, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_alu_d0, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_alu_d0_str)
+  # Check if x11 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x11, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_alu_d0, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_alu_d0_str)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner addi rd, IUT lxsuwb rs1, delay 2
+  RVTEST_TESTDATA_LOAD_INT(x10, x7) # load rs1: x7 = 0xdd6ceb67a6c6a61e
+  RVTEST_TESTDATA_LOAD_INT(x10, x28) # load index: x28 = 0x28057180e6f161b7
+  addi x19, x10, 0 # copy target address into base
+  slli x29, x28, 32 # discard the upper 32 index bits
+  srli x29, x29, 32 # zero-extend the 32-bit index
+  sub x19, x19, x29 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+  mv x7, x28 # the producer copies the value
+  xori x28, x28, 8 # stale pointer, AVL or SEW
+Zilx_lxsuwb_cg_cp_hazard_rs1_raw_alu_d2:
+  addi x28, x7, 0 # perform operation
+  addi x30, x0, 1 # delay: independent of both instructions
+  addi x30, x0, 2 # delay: independent of both instructions
+  lxsuwb x20, (x19), x28
+  # Check if x20 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x20, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_alu_d2, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_alu_d2_str)
+  # Check if x28 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x28, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_alu_d2, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_alu_d2_str)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner sll rd, IUT lxsuwb rs1, delay 0
+  RVTEST_TESTDATA_LOAD_INT(x10, x15) # load rs1: x15 = 0x237868a6ccfb9b15
+  RVTEST_TESTDATA_LOAD_INT(x10, x0) # load rs2: x0 = 0x0000000000000000
+  RVTEST_TESTDATA_LOAD_INT(x10, x18) # load index: x18 = 0xe95d1715bfb2963c
+  addi x24, x10, 0 # copy target address into base
+  slli x13, x18, 32 # discard the upper 32 index bits
+  srli x13, x13, 32 # zero-extend the 32-bit index
+  sub x24, x24, x13 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+  mv x15, x18 # the producer copies the value
+  xori x18, x18, 8 # stale pointer, AVL or SEW
+  nop # vary the pair's fetch alignment
+Zilx_lxsuwb_cg_cp_hazard_rs1_raw_complex_d0:
+  sll x18, x15, x0 # perform operation
+  lxsuwb x16, (x24), x18
+  # Check if x16 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x16, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_complex_d0, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_complex_d0_str)
+  # Check if x18 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x18, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_complex_d0, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_complex_d0_str)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner sll rd, IUT lxsuwb rs1, delay 1
+  RVTEST_TESTDATA_LOAD_INT(x10, x17) # load rs1: x17 = 0x2603b0b5b27cc6f2
+  RVTEST_TESTDATA_LOAD_INT(x10, x0) # load rs2: x0 = 0x0000000000000000
+  RVTEST_TESTDATA_LOAD_INT(x10, x30) # load index: x30 = 0x09bf34379ed314dd
+  addi x24, x10, 0 # copy target address into base
+  slli x19, x30, 32 # discard the upper 32 index bits
+  srli x19, x19, 32 # zero-extend the 32-bit index
+  sub x24, x24, x19 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+  mv x17, x30 # the producer copies the value
+  xori x30, x30, 8 # stale pointer, AVL or SEW
+Zilx_lxsuwb_cg_cp_hazard_rs1_raw_complex_d1:
+  sll x30, x17, x0 # perform operation
+  addi x22, x0, 1 # delay: independent of both instructions
+  lxsuwb x21, (x24), x30
+  # Check if x21 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x21, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_complex_d1, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_complex_d1_str)
+  # Check if x30 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x30, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_complex_d1, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_complex_d1_str)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner div rd, IUT lxsuwb rs1, delay 0
+#if defined(M_SUPPORTED)
+  .option push
+  .option arch, +m
+  RVTEST_TESTDATA_LOAD_INT(x10, x31) # load rs1: x31 = 0x60113e081d28ee3f
+  RVTEST_TESTDATA_LOAD_INT(x10, x12) # load rs2: x12 = 0x0000000000000001
+  RVTEST_TESTDATA_LOAD_INT(x10, x8) # load index: x8 = 0x87961d6a7c0aaa06
+  addi x29, x10, 0 # copy target address into base
+  slli x27, x8, 32 # discard the upper 32 index bits
+  srli x27, x27, 32 # zero-extend the 32-bit index
+  sub x29, x29, x27 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+  mv x31, x8 # the producer copies the value
+  xori x8, x8, 8 # stale pointer, AVL or SEW
+  nop # vary the pair's fetch alignment
+Zilx_lxsuwb_cg_cp_hazard_rs1_raw_mult_d0:
+  div x8, x31, x12 # perform operation
+  lxsuwb x17, (x29), x8
+  # Check if x17 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x17, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_mult_d0, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_mult_d0_str)
+  # Check if x8 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x8, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_mult_d0, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_mult_d0_str)
+  .option pop
+#else
+  addi x10, x10, 4*SIG_STRIDE # skip test data
+#endif // defined(M_SUPPORTED)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner div rd, IUT lxsuwb rs1, delay 1
+#if defined(M_SUPPORTED)
+  .option push
+  .option arch, +m
+  RVTEST_TESTDATA_LOAD_INT(x10, x6) # load rs1: x6 = 0xdeec221398bc1634
+  RVTEST_TESTDATA_LOAD_INT(x10, x15) # load rs2: x15 = 0x0000000000000001
+  RVTEST_TESTDATA_LOAD_INT(x10, x17) # load index: x17 = 0xaf5129fc3e02c680
+  addi x28, x10, 0 # copy target address into base
+  slli x13, x17, 32 # discard the upper 32 index bits
+  srli x13, x13, 32 # zero-extend the 32-bit index
+  sub x28, x28, x13 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+  mv x6, x17 # the producer copies the value
+  xori x17, x17, 8 # stale pointer, AVL or SEW
+  nop # vary the pair's fetch alignment
+Zilx_lxsuwb_cg_cp_hazard_rs1_raw_mult_d1:
+  div x17, x6, x15 # perform operation
+  addi x20, x0, 1 # delay: independent of both instructions
+  lxsuwb x16, (x28), x17
+  # Check if x16 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x16, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_mult_d1, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_mult_d1_str)
+  # Check if x17 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x17, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_mult_d1, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_mult_d1_str)
+  .option pop
+#else
+  addi x10, x10, 4*SIG_STRIDE # skip test data
+#endif // defined(M_SUPPORTED)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner ld rd, IUT lxsuwb rs1, delay 0
+  addi x30, x10, 0 # copy data_ptr to rs1 and adjust for offset
+  addi x10, x10, SIG_STRIDE # increment data_ptr
+  RVTEST_TESTDATA_LOAD_INT(x10, x26) # load index: x26 = 0xbb7df220b9878aad
+  addi x9, x10, 0 # copy target address into base
+  slli x27, x26, 32 # discard the upper 32 index bits
+  srli x27, x27, 32 # zero-extend the 32-bit index
+  sub x9, x9, x27 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+  SREG x26, 0(x30) # put the value in the load's data slot
+  xori x26, x26, 8 # stale pointer, AVL or SEW
+  nop # vary the pair's fetch alignment
+Zilx_lxsuwb_cg_cp_hazard_rs1_raw_memory_d0:
+  ld x26, 0(x30) # perform load (0xc730f9499f79b3e6)
+  lxsuwb x22, (x9), x26
+  # Check if x22 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x22, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_memory_d0, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_memory_d0_str)
+  # Check if x26 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x26, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_memory_d0, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_memory_d0_str)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner ld rd, IUT lxsuwb rs1, delay 1
+  addi x24, x10, 0 # copy data_ptr to rs1 and adjust for offset
+  addi x10, x10, SIG_STRIDE # increment data_ptr
+  RVTEST_TESTDATA_LOAD_INT(x10, x18) # load index: x18 = 0x32e12c2793390395
+  addi x28, x10, 0 # copy target address into base
+  slli x11, x18, 32 # discard the upper 32 index bits
+  srli x11, x11, 32 # zero-extend the 32-bit index
+  sub x28, x28, x11 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+  SREG x18, 0(x24) # put the value in the load's data slot
+  xori x18, x18, 8 # stale pointer, AVL or SEW
+Zilx_lxsuwb_cg_cp_hazard_rs1_raw_memory_d1:
+  ld x18, 0(x24) # perform load (0xa9467db76b8c5794)
+  addi x3, x0, 1 # delay: independent of both instructions
+  lxsuwb x15, (x28), x18
+  # Check if x15 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x15, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_memory_d1, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_memory_d1_str)
+  # Check if x18 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x18, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_memory_d1, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_memory_d1_str)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner fmv.x.d rd, IUT lxsuwb rs1, delay 0
+#if defined(D_SUPPORTED)
+  .option push
+  .option arch, +d
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x10, f5) # load fs1: f5 = 0x0000000028447b17
+  fsflagsi 0b00000 # clear all fflags
+  RVTEST_TESTDATA_LOAD_INT(x10, x13) # load index: x13 = 0x8a131438c9f633e7
+  addi x3, x10, 0 # copy target address into base
+  slli x25, x13, 32 # discard the upper 32 index bits
+  srli x25, x25, 32 # zero-extend the 32-bit index
+  sub x3, x3, x25 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+  fmv.d.x f5, x13 # the producer's source holds the value
+  xori x13, x13, 8 # stale pointer, AVL or SEW
+  nop # vary the pair's fetch alignment
+Zilx_lxsuwb_cg_cp_hazard_rs1_raw_float_d0:
+  fmv.x.d x13, f5 # perform operation
+  lxsuwb x24, (x3), x13
+  # Check if x24 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x24, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_float_d0, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_float_d0_str)
+  # Check if x13 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x13, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_float_d0, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_float_d0_str)
+  # Check fflags. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD_FFLAGS(x1, x5, x4, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_float_d0, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_float_d0_str)
+  .option pop
+#else
+  addi x10, x10, 3*SIG_STRIDE # skip test data
+#endif // defined(D_SUPPORTED)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner fmv.x.d rd, IUT lxsuwb rs1, delay 1
+#if defined(D_SUPPORTED)
+  .option push
+  .option arch, +d
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x10, f30) # load fs1: f30 = 0x00000000151537a5
+  fsflagsi 0b00000 # clear all fflags
+  RVTEST_TESTDATA_LOAD_INT(x10, x27) # load index: x27 = 0x32133b0ae363f877
+  addi x21, x10, 0 # copy target address into base
+  slli x30, x27, 32 # discard the upper 32 index bits
+  srli x30, x30, 32 # zero-extend the 32-bit index
+  sub x21, x21, x30 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+  fmv.d.x f30, x27 # the producer's source holds the value
+  xori x27, x27, 8 # stale pointer, AVL or SEW
+  nop # vary the pair's fetch alignment
+Zilx_lxsuwb_cg_cp_hazard_rs1_raw_float_d1:
+  fmv.x.d x27, f30 # perform operation
+  addi x15, x0, 1 # delay: independent of both instructions
+  lxsuwb x24, (x21), x27
+  # Check if x24 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x24, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_float_d1, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_float_d1_str)
+  # Check if x27 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x27, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_float_d1, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_float_d1_str)
+  # Check fflags. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD_FFLAGS(x1, x5, x4, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_float_d1, Zilx_lxsuwb_cg_cp_hazard_rs1_raw_float_d1_str)
+  .option pop
+#else
+  addi x10, x10, 3*SIG_STRIDE # skip test data
+#endif // defined(D_SUPPORTED)
+
+/////////////////////////////////
+// cp_hazard_rs2
+/////////////////////////////////
+
+# Testcase cp_hazard_rs2 RAW: partner first; partner addi rd, IUT lxsuwb rs2, delay 0
+  RVTEST_TESTDATA_LOAD_INT(x10, x17) # load rs1: x17 = 0xd092ecda7a66e563
+  RVTEST_TESTDATA_LOAD_INT(x10, x7) # load index: x7 = 0x50964f8e09238b88
+  addi x22, x10, 0 # copy target address into base
+  slli x12, x7, 32 # discard the upper 32 index bits
+  srli x12, x12, 32 # zero-extend the 32-bit index
+  sub x22, x22, x12 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+  mv x17, x22 # the producer copies the value
+  xori x22, x22, 8 # stale pointer, AVL or SEW
+Zilx_lxsuwb_cg_cp_hazard_rs2_raw_alu_d0:
+  addi x22, x17, 0 # perform operation
+  lxsuwb x14, (x22), x7
+  # Check if x14 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x14, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_alu_d0, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_alu_d0_str)
+  # Check if x22 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x22, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_alu_d0, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_alu_d0_str)
+
+# Testcase cp_hazard_rs2 RAW: partner first; partner addi rd, IUT lxsuwb rs2, delay 2
+  RVTEST_TESTDATA_LOAD_INT(x10, x8) # load rs1: x8 = 0x7f1af5442c8c5425
+  RVTEST_TESTDATA_LOAD_INT(x10, x16) # load index: x16 = 0x942682ad41ca0498
+  addi x18, x10, 0 # copy target address into base
+  slli x14, x16, 32 # discard the upper 32 index bits
+  srli x14, x14, 32 # zero-extend the 32-bit index
+  sub x18, x18, x14 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+  mv x8, x18 # the producer copies the value
+  xori x18, x18, 8 # stale pointer, AVL or SEW
+Zilx_lxsuwb_cg_cp_hazard_rs2_raw_alu_d2:
+  addi x18, x8, 0 # perform operation
+  addi x24, x0, 1 # delay: independent of both instructions
+  addi x24, x0, 2 # delay: independent of both instructions
+  lxsuwb x27, (x18), x16
+  # Check if x27 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x27, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_alu_d2, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_alu_d2_str)
+  # Check if x18 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x18, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_alu_d2, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_alu_d2_str)
+
+# Testcase cp_hazard_rs2 RAW: partner first; partner sll rd, IUT lxsuwb rs2, delay 0
+  RVTEST_TESTDATA_LOAD_INT(x10, x20) # load rs1: x20 = 0x2cb358d12c0a546d
+  RVTEST_TESTDATA_LOAD_INT(x10, x0) # load rs2: x0 = 0x0000000000000000
+  RVTEST_TESTDATA_LOAD_INT(x10, x14) # load index: x14 = 0x8712c3bc7b31ed9a
+  addi x25, x10, 0 # copy target address into base
+  slli x29, x14, 32 # discard the upper 32 index bits
+  srli x29, x29, 32 # zero-extend the 32-bit index
+  sub x25, x25, x29 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+  mv x20, x25 # the producer copies the value
+  xori x25, x25, 8 # stale pointer, AVL or SEW
+  nop # vary the pair's fetch alignment
+Zilx_lxsuwb_cg_cp_hazard_rs2_raw_complex_d0:
+  sll x25, x20, x0 # perform operation
+  lxsuwb x21, (x25), x14
+  # Check if x21 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x21, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_complex_d0, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_complex_d0_str)
+  # Check if x25 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x25, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_complex_d0, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_complex_d0_str)
+
+# Testcase cp_hazard_rs2 RAW: partner first; partner sll rd, IUT lxsuwb rs2, delay 1
+  RVTEST_TESTDATA_LOAD_INT(x10, x8) # load rs1: x8 = 0x301e33b467e40450
+  RVTEST_TESTDATA_LOAD_INT(x10, x0) # load rs2: x0 = 0x0000000000000000
+  RVTEST_TESTDATA_LOAD_INT(x10, x7) # load index: x7 = 0x406c6cbd02e445d3
+  addi x23, x10, 0 # copy target address into base
+  slli x22, x7, 32 # discard the upper 32 index bits
+  srli x22, x22, 32 # zero-extend the 32-bit index
+  sub x23, x23, x22 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+  mv x8, x23 # the producer copies the value
+  xori x23, x23, 8 # stale pointer, AVL or SEW
+  nop # vary the pair's fetch alignment
+Zilx_lxsuwb_cg_cp_hazard_rs2_raw_complex_d1:
+  sll x23, x8, x0 # perform operation
+  addi x30, x0, 1 # delay: independent of both instructions
+  lxsuwb x15, (x23), x7
+  # Check if x15 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x15, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_complex_d1, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_complex_d1_str)
+  # Check if x23 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x23, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_complex_d1, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_complex_d1_str)
+
+# Testcase cp_hazard_rs2 RAW: partner first; partner div rd, IUT lxsuwb rs2, delay 0
+#if defined(M_SUPPORTED)
+  .option push
+  .option arch, +m
+  RVTEST_TESTDATA_LOAD_INT(x10, x3) # load rs1: x3 = 0xa32444cd2dfa9db8
+  RVTEST_TESTDATA_LOAD_INT(x10, x22) # load rs2: x22 = 0x0000000000000001
+  RVTEST_TESTDATA_LOAD_INT(x10, x9) # load index: x9 = 0x2b5ad3ba09c2a2e0
+  addi x31, x10, 0 # copy target address into base
+  slli x21, x9, 32 # discard the upper 32 index bits
+  srli x21, x21, 32 # zero-extend the 32-bit index
+  sub x31, x31, x21 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+  mv x3, x31 # the producer copies the value
+  xori x31, x31, 8 # stale pointer, AVL or SEW
+  nop # vary the pair's fetch alignment
+Zilx_lxsuwb_cg_cp_hazard_rs2_raw_mult_d0:
+  div x31, x3, x22 # perform operation
+  lxsuwb x23, (x31), x9
+  # Check if x23 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x23, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_mult_d0, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_mult_d0_str)
+  # Check if x31 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x31, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_mult_d0, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_mult_d0_str)
+  .option pop
+#else
+  addi x10, x10, 4*SIG_STRIDE # skip test data
+#endif // defined(M_SUPPORTED)
+
+# Testcase cp_hazard_rs2 RAW: partner first; partner div rd, IUT lxsuwb rs2, delay 3
+#if defined(M_SUPPORTED)
+  .option push
+  .option arch, +m
+  RVTEST_TESTDATA_LOAD_INT(x10, x23) # load rs1: x23 = 0xa07f6586527b9286
+  RVTEST_TESTDATA_LOAD_INT(x10, x21) # load rs2: x21 = 0x0000000000000001
+  RVTEST_TESTDATA_LOAD_INT(x10, x14) # load index: x14 = 0x1cb746ec36559b5b
+  addi x31, x10, 0 # copy target address into base
+  slli x25, x14, 32 # discard the upper 32 index bits
+  srli x25, x25, 32 # zero-extend the 32-bit index
+  sub x31, x31, x25 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+  mv x23, x31 # the producer copies the value
+  xori x31, x31, 8 # stale pointer, AVL or SEW
+Zilx_lxsuwb_cg_cp_hazard_rs2_raw_mult_d3:
+  div x31, x23, x21 # perform operation
+  addi x24, x0, 1 # delay: independent of both instructions
+  addi x24, x0, 2 # delay: independent of both instructions
+  addi x24, x0, 3 # delay: independent of both instructions
+  lxsuwb x6, (x31), x14
+  # Check if x6 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x6, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_mult_d3, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_mult_d3_str)
+  # Check if x31 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x31, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_mult_d3, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_mult_d3_str)
+  .option pop
+#else
+  addi x10, x10, 4*SIG_STRIDE # skip test data
+#endif // defined(M_SUPPORTED)
+
+# Testcase cp_hazard_rs2 RAW: partner first; partner ld rd, IUT lxsuwb rs2, delay 0
+  addi x23, x10, 0 # copy data_ptr to rs1 and adjust for offset
+  addi x10, x10, SIG_STRIDE # increment data_ptr
+  RVTEST_TESTDATA_LOAD_INT(x10, x31) # load index: x31 = 0xa8578c8109648559
+  addi x28, x10, 0 # copy target address into base
+  slli x20, x31, 32 # discard the upper 32 index bits
+  srli x20, x20, 32 # zero-extend the 32-bit index
+  sub x28, x28, x20 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+  SREG x28, 0(x23) # put the value in the load's data slot
+  xori x28, x28, 8 # stale pointer, AVL or SEW
+Zilx_lxsuwb_cg_cp_hazard_rs2_raw_memory_d0:
+  ld x28, 0(x23) # perform load (0xd87d4e1d31163d6d)
+  lxsuwb x16, (x28), x31
+  # Check if x16 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x16, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_memory_d0, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_memory_d0_str)
+  # Check if x28 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x28, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_memory_d0, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_memory_d0_str)
+
+# Testcase cp_hazard_rs2 RAW: partner first; partner ld rd, IUT lxsuwb rs2, delay 2
+  addi x16, x10, 0 # copy data_ptr to rs1 and adjust for offset
+  addi x10, x10, SIG_STRIDE # increment data_ptr
+  RVTEST_TESTDATA_LOAD_INT(x10, x27) # load index: x27 = 0x4837f4300950082c
+  addi x24, x10, 0 # copy target address into base
+  slli x14, x27, 32 # discard the upper 32 index bits
+  srli x14, x14, 32 # zero-extend the 32-bit index
+  sub x24, x24, x14 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+  SREG x24, 0(x16) # put the value in the load's data slot
+  xori x24, x24, 8 # stale pointer, AVL or SEW
+Zilx_lxsuwb_cg_cp_hazard_rs2_raw_memory_d2:
+  ld x24, 0(x16) # perform load (0x4e0812779cd78fe6)
+  addi x22, x0, 1 # delay: independent of both instructions
+  addi x22, x0, 2 # delay: independent of both instructions
+  lxsuwb x6, (x24), x27
+  # Check if x6 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x6, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_memory_d2, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_memory_d2_str)
+  # Check if x24 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x24, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_memory_d2, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_memory_d2_str)
+
+# Testcase cp_hazard_rs2 RAW: partner first; partner fmv.x.d rd, IUT lxsuwb rs2, delay 0
+#if defined(D_SUPPORTED)
+  .option push
+  .option arch, +d
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x10, f5) # load fs1: f5 = 0x000000001df7aeca
+  fsflagsi 0b00000 # clear all fflags
+  RVTEST_TESTDATA_LOAD_INT(x10, x16) # load index: x16 = 0x4b7d94cbabefc56d
+  addi x29, x10, 0 # copy target address into base
+  slli x25, x16, 32 # discard the upper 32 index bits
+  srli x25, x25, 32 # zero-extend the 32-bit index
+  sub x29, x29, x25 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+  fmv.d.x f5, x29 # the producer's source holds the value
+  xori x29, x29, 8 # stale pointer, AVL or SEW
+Zilx_lxsuwb_cg_cp_hazard_rs2_raw_float_d0:
+  fmv.x.d x29, f5 # perform operation
+  lxsuwb x3, (x29), x16
+  # Check if x3 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x3, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_float_d0, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_float_d0_str)
+  # Check if x29 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x29, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_float_d0, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_float_d0_str)
+  # Check fflags. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD_FFLAGS(x1, x5, x4, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_float_d0, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_float_d0_str)
+  .option pop
+#else
+  addi x10, x10, 3*SIG_STRIDE # skip test data
+#endif // defined(D_SUPPORTED)
+
+# Testcase cp_hazard_rs2 RAW: partner first; partner fmv.x.d rd, IUT lxsuwb rs2, delay 1
+#if defined(D_SUPPORTED)
+  .option push
+  .option arch, +d
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x10, f18) # load fs1: f18 = 0xffffffffb5d3c5da
+  fsflagsi 0b00000 # clear all fflags
+  RVTEST_TESTDATA_LOAD_INT(x10, x18) # load index: x18 = 0xf84347ce66434173
+  addi x22, x10, 0 # copy target address into base
+  slli x9, x18, 32 # discard the upper 32 index bits
+  srli x9, x9, 32 # zero-extend the 32-bit index
+  sub x22, x22, x9 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+  fmv.d.x f18, x22 # the producer's source holds the value
+  xori x22, x22, 8 # stale pointer, AVL or SEW
+  nop # vary the pair's fetch alignment
+Zilx_lxsuwb_cg_cp_hazard_rs2_raw_float_d1:
+  fmv.x.d x22, f18 # perform operation
+  addi x29, x0, 1 # delay: independent of both instructions
+  lxsuwb x14, (x22), x18
+  # Check if x14 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x14, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_float_d1, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_float_d1_str)
+  # Check if x22 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x22, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_float_d1, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_float_d1_str)
+  # Check fflags. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD_FFLAGS(x1, x5, x4, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_float_d1, Zilx_lxsuwb_cg_cp_hazard_rs2_raw_float_d1_str)
+  .option pop
+#else
+  addi x10, x10, 3*SIG_STRIDE # skip test data
+#endif // defined(D_SUPPORTED)
+
+/////////////////////////////////
+// cp_hazard_rd
+/////////////////////////////////
+
+# Testcase cp_hazard_rd RAW: IUT first; partner add rs2, IUT lxsuwb rd, delay 0
+  RVTEST_TESTDATA_LOAD_INT(x10, x15) # load rs1: x15 = 0xa696efdd10edffaa
+  RVTEST_TESTDATA_LOAD_INT(x10, x17) # load rs2: x17 = 0x2132a60eccc5d9dd
+  RVTEST_TESTDATA_LOAD_INT(x10, x19) # load index: x19 = 0x2a9c32c90c149325
+  addi x31, x10, 0 # copy target address into base
+  slli x25, x19, 32 # discard the upper 32 index bits
+  srli x25, x25, 32 # zero-extend the 32-bit index
+  sub x31, x31, x25 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+Zilx_lxsuwb_cg_cp_hazard_rd_raw_alu_iut_first_d0:
+  lxsuwb x17, (x31), x19
+  add x23, x15, x17 # perform operation
+  # Check if x23 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x23, Zilx_lxsuwb_cg_cp_hazard_rd_raw_alu_iut_first_d0, Zilx_lxsuwb_cg_cp_hazard_rd_raw_alu_iut_first_d0_str)
+  # Check if x17 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x17, Zilx_lxsuwb_cg_cp_hazard_rd_raw_alu_iut_first_d0, Zilx_lxsuwb_cg_cp_hazard_rd_raw_alu_iut_first_d0_str)
+
+# Testcase cp_hazard_rd RAW: IUT first; partner add rs1, IUT lxsuwb rd, delay 1
+  RVTEST_TESTDATA_LOAD_INT(x10, x25) # load rs1: x25 = 0x440453529b959d5f
+  RVTEST_TESTDATA_LOAD_INT(x10, x15) # load rs2: x15 = 0x954b1457ecfcacfc
+  RVTEST_TESTDATA_LOAD_INT(x10, x26) # load index: x26 = 0xa613da7b4a0e7244
+  addi x28, x10, 0 # copy target address into base
+  slli x16, x26, 32 # discard the upper 32 index bits
+  srli x16, x16, 32 # zero-extend the 32-bit index
+  sub x28, x28, x16 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+Zilx_lxsuwb_cg_cp_hazard_rd_raw_alu_iut_first_d1:
+  lxsuwb x25, (x28), x26
+  addi x8, x0, 1 # delay: independent of both instructions
+  add x23, x25, x15 # perform operation
+  # Check if x23 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x23, Zilx_lxsuwb_cg_cp_hazard_rd_raw_alu_iut_first_d1, Zilx_lxsuwb_cg_cp_hazard_rd_raw_alu_iut_first_d1_str)
+  # Check if x25 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x25, Zilx_lxsuwb_cg_cp_hazard_rd_raw_alu_iut_first_d1, Zilx_lxsuwb_cg_cp_hazard_rd_raw_alu_iut_first_d1_str)
+
+# Testcase cp_hazard_rd RAW: IUT first; partner aes64dsm rs2, IUT lxsuwb rd, delay 0
+#if defined(ZKND_SUPPORTED)
+  .option push
+  .option arch, +zknd
+  RVTEST_TESTDATA_LOAD_INT(x10, x8) # load rs1: x8 = 0xb45e3a485ccb4a72
+  RVTEST_TESTDATA_LOAD_INT(x10, x29) # load rs2: x29 = 0x0dbac46e14df5161
+  RVTEST_TESTDATA_LOAD_INT(x10, x15) # load index: x15 = 0x653d143a72500f45
+  addi x13, x10, 0 # copy target address into base
+  slli x28, x15, 32 # discard the upper 32 index bits
+  srli x28, x28, 32 # zero-extend the 32-bit index
+  sub x13, x13, x28 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+Zilx_lxsuwb_cg_cp_hazard_rd_raw_complex_iut_first_d0:
+  lxsuwb x29, (x13), x15
+  aes64dsm x7, x8, x29 # perform operation
+  # Check if x7 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x7, Zilx_lxsuwb_cg_cp_hazard_rd_raw_complex_iut_first_d0, Zilx_lxsuwb_cg_cp_hazard_rd_raw_complex_iut_first_d0_str)
+  # Check if x29 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x29, Zilx_lxsuwb_cg_cp_hazard_rd_raw_complex_iut_first_d0, Zilx_lxsuwb_cg_cp_hazard_rd_raw_complex_iut_first_d0_str)
+  .option pop
+#else
+  addi x10, x10, 4*SIG_STRIDE # skip test data
+#endif // defined(ZKND_SUPPORTED)
+
+# Testcase cp_hazard_rd RAW: IUT first; partner aes64dsm rs2, IUT lxsuwb rd, delay 3
+#if defined(ZKND_SUPPORTED)
+  .option push
+  .option arch, +zknd
+  RVTEST_TESTDATA_LOAD_INT(x10, x25) # load rs1: x25 = 0x4a0eaf66d54755b0
+  RVTEST_TESTDATA_LOAD_INT(x10, x22) # load rs2: x22 = 0xe266935054dd586d
+  RVTEST_TESTDATA_LOAD_INT(x10, x29) # load index: x29 = 0x3eba8de4f2011b41
+  addi x24, x10, 0 # copy target address into base
+  slli x11, x29, 32 # discard the upper 32 index bits
+  srli x11, x11, 32 # zero-extend the 32-bit index
+  sub x24, x24, x11 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+  nop # vary the pair's fetch alignment
+Zilx_lxsuwb_cg_cp_hazard_rd_raw_complex_iut_first_d3:
+  lxsuwb x22, (x24), x29
+  addi x30, x0, 1 # delay: independent of both instructions
+  addi x30, x0, 2 # delay: independent of both instructions
+  addi x30, x0, 3 # delay: independent of both instructions
+  aes64dsm x13, x25, x22 # perform operation
+  # Check if x13 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x13, Zilx_lxsuwb_cg_cp_hazard_rd_raw_complex_iut_first_d3, Zilx_lxsuwb_cg_cp_hazard_rd_raw_complex_iut_first_d3_str)
+  # Check if x22 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x22, Zilx_lxsuwb_cg_cp_hazard_rd_raw_complex_iut_first_d3, Zilx_lxsuwb_cg_cp_hazard_rd_raw_complex_iut_first_d3_str)
+  .option pop
+#else
+  addi x10, x10, 4*SIG_STRIDE # skip test data
+#endif // defined(ZKND_SUPPORTED)
+
+# Testcase cp_hazard_rd RAW: IUT first; partner sw rs2, IUT lxsuwb rd, delay 0
+  RVTEST_TESTDATA_LOAD_INT(x10, x28) # load rs2: x28 = 0x0103adf30e8dbf99
+  LA(x9, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x10, x30) # load store canary: x30 = 0xd2691ea74db836e5
+  SREG x30, 0(x9) # fill store target with canary
+  addi x9, x9, 1394 # adjust base address for offset
+  RVTEST_TESTDATA_LOAD_INT(x10, x31) # load index: x31 = 0x4fc95b123f855f1b
+  addi x19, x10, 0 # copy target address into base
+  slli x11, x31, 32 # discard the upper 32 index bits
+  srli x11, x11, 32 # zero-extend the 32-bit index
+  sub x19, x19, x11 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+  nop # vary the pair's fetch alignment
+Zilx_lxsuwb_cg_cp_hazard_rd_raw_memory_iut_first_d0:
+  lxsuwb x28, (x19), x31
+  sw x28, -1394(x9) # perform store
+  addi x9, x9, -1394 # restore base address
+  LREG x30, 0(x9) # load store target for checking
+  # Check if x30 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x30, Zilx_lxsuwb_cg_cp_hazard_rd_raw_memory_iut_first_d0, Zilx_lxsuwb_cg_cp_hazard_rd_raw_memory_iut_first_d0_str)
+  # Check if x28 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x28, Zilx_lxsuwb_cg_cp_hazard_rd_raw_memory_iut_first_d0, Zilx_lxsuwb_cg_cp_hazard_rd_raw_memory_iut_first_d0_str)
+
+# Testcase cp_hazard_rd RAW: IUT first; partner sw rs2, IUT lxsuwb rd, delay 3
+  RVTEST_TESTDATA_LOAD_INT(x10, x3) # load rs2: x3 = 0x3ea7ea44ef7554d1
+  LA(x31, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x10, x22) # load store canary: x22 = 0xd2691ea74db836e5
+  SREG x22, 0(x31) # fill store target with canary
+  addi x31, x31, -1165 # adjust base address for offset
+  RVTEST_TESTDATA_LOAD_INT(x10, x24) # load index: x24 = 0xbfd3b50485f9ddf8
+  addi x23, x10, 0 # copy target address into base
+  slli x6, x24, 32 # discard the upper 32 index bits
+  srli x6, x6, 32 # zero-extend the 32-bit index
+  sub x23, x23, x6 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+Zilx_lxsuwb_cg_cp_hazard_rd_raw_memory_iut_first_d3:
+  lxsuwb x3, (x23), x24
+  addi x25, x0, 1 # delay: independent of both instructions
+  addi x25, x0, 2 # delay: independent of both instructions
+  addi x25, x0, 3 # delay: independent of both instructions
+  sw x3, 1165(x31) # perform store
+  addi x31, x31, 1165 # restore base address
+  LREG x22, 0(x31) # load store target for checking
+  # Check if x22 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x22, Zilx_lxsuwb_cg_cp_hazard_rd_raw_memory_iut_first_d3, Zilx_lxsuwb_cg_cp_hazard_rd_raw_memory_iut_first_d3_str)
+  # Check if x3 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x3, Zilx_lxsuwb_cg_cp_hazard_rd_raw_memory_iut_first_d3, Zilx_lxsuwb_cg_cp_hazard_rd_raw_memory_iut_first_d3_str)
+
+# Testcase cp_hazard_rd RAW: IUT first; partner beq rs1, IUT lxsuwb rd, delay 0
+  RVTEST_TESTDATA_LOAD_INT(x10, x26) # load rs1: x26 = 0xbcdafbefb904e4cf
+  RVTEST_TESTDATA_LOAD_INT(x10, x25) # load rs2: x25 = 0x44504cb288a9b9f8
+  RVTEST_TESTDATA_LOAD_INT(x10, x24) # load branch taken value: x24 = 0x3fb374bc394750ac
+  RVTEST_TESTDATA_LOAD_INT(x10, x7) # load index: x7 = 0x277825dd0b6dd347
+  addi x13, x10, 0 # copy target address into base
+  slli x29, x7, 32 # discard the upper 32 index bits
+  srli x29, x29, 32 # zero-extend the 32-bit index
+  sub x13, x13, x29 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+  mv x25, x26 # the branch's other source is the stale value
+  nop # vary the pair's fetch alignment
+Zilx_lxsuwb_cg_cp_hazard_rd_raw_control_iut_first_d0:
+  lxsuwb x26, (x13), x7
+  beq x26, x25, 9f # perform operation
+  LI(x24, -1) # branch not taken, set temp_reg to 0
+9:
+  # Check if x24 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x24, Zilx_lxsuwb_cg_cp_hazard_rd_raw_control_iut_first_d0, Zilx_lxsuwb_cg_cp_hazard_rd_raw_control_iut_first_d0_str)
+  # Check if x26 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x26, Zilx_lxsuwb_cg_cp_hazard_rd_raw_control_iut_first_d0, Zilx_lxsuwb_cg_cp_hazard_rd_raw_control_iut_first_d0_str)
+
+# Testcase cp_hazard_rd RAW: IUT first; partner beq rs2, IUT lxsuwb rd, delay 3
+  RVTEST_TESTDATA_LOAD_INT(x10, x29) # load rs1: x29 = 0xb67769fbb8f15b39
+  RVTEST_TESTDATA_LOAD_INT(x10, x14) # load rs2: x14 = 0x5708f8273a42ca4e
+  RVTEST_TESTDATA_LOAD_INT(x10, x8) # load branch taken value: x8 = 0x0234544669653174
+  RVTEST_TESTDATA_LOAD_INT(x10, x13) # load index: x13 = 0x9ecc26b75c713cf8
+  addi x19, x10, 0 # copy target address into base
+  slli x6, x13, 32 # discard the upper 32 index bits
+  srli x6, x6, 32 # zero-extend the 32-bit index
+  sub x19, x19, x6 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+  mv x29, x14 # the branch's other source is the stale value
+Zilx_lxsuwb_cg_cp_hazard_rd_raw_control_iut_first_d3:
+  lxsuwb x14, (x19), x13
+  addi x15, x0, 1 # delay: independent of both instructions
+  addi x15, x0, 2 # delay: independent of both instructions
+  addi x15, x0, 3 # delay: independent of both instructions
+  beq x29, x14, 9f # perform operation
+  LI(x8, -1) # branch not taken, set temp_reg to 0
+9:
+  # Check if x8 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x8, Zilx_lxsuwb_cg_cp_hazard_rd_raw_control_iut_first_d3, Zilx_lxsuwb_cg_cp_hazard_rd_raw_control_iut_first_d3_str)
+  # Check if x14 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x14, Zilx_lxsuwb_cg_cp_hazard_rd_raw_control_iut_first_d3, Zilx_lxsuwb_cg_cp_hazard_rd_raw_control_iut_first_d3_str)
+
+# Testcase cp_hazard_rd RAW: IUT first; partner fflags rs1, IUT lxsuwb rd, delay 0
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  RVTEST_TESTDATA_LOAD_INT(x10, x13) # load index: x13 = 0x81436afb8e95a281
+  addi x18, x10, 0 # copy target address into base
+  slli x22, x13, 32 # discard the upper 32 index bits
+  srli x22, x22, 32 # zero-extend the 32-bit index
+  sub x18, x18, x22 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+  nop # vary the pair's fetch alignment
+Zilx_lxsuwb_cg_cp_hazard_rd_raw_csr_iut_first_d0:
+  lxsuwb x29, (x18), x13
+  csrw fflags, x29 # write fflags
+  csrr x21, fflags # read back fflags
+  # Check if x21 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x21, Zilx_lxsuwb_cg_cp_hazard_rd_raw_csr_iut_first_d0, Zilx_lxsuwb_cg_cp_hazard_rd_raw_csr_iut_first_d0_str)
+  # Check if x29 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x29, Zilx_lxsuwb_cg_cp_hazard_rd_raw_csr_iut_first_d0, Zilx_lxsuwb_cg_cp_hazard_rd_raw_csr_iut_first_d0_str)
+  .option pop
+#else
+  addi x10, x10, 2*SIG_STRIDE # skip test data
+#endif // defined(F_SUPPORTED)
+
+# Testcase cp_hazard_rd RAW: IUT first; partner fflags rs1, IUT lxsuwb rd, delay 3
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  RVTEST_TESTDATA_LOAD_INT(x10, x19) # load index: x19 = 0xc25ec7833028a744
+  addi x14, x10, 0 # copy target address into base
+  slli x16, x19, 32 # discard the upper 32 index bits
+  srli x16, x16, 32 # zero-extend the 32-bit index
+  sub x14, x14, x16 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+Zilx_lxsuwb_cg_cp_hazard_rd_raw_csr_iut_first_d3:
+  lxsuwb x17, (x14), x19
+  addi x21, x0, 1 # delay: independent of both instructions
+  addi x21, x0, 2 # delay: independent of both instructions
+  addi x21, x0, 3 # delay: independent of both instructions
+  csrw fflags, x17 # write fflags
+  csrr x22, fflags # read back fflags
+  # Check if x22 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x22, Zilx_lxsuwb_cg_cp_hazard_rd_raw_csr_iut_first_d3, Zilx_lxsuwb_cg_cp_hazard_rd_raw_csr_iut_first_d3_str)
+  # Check if x17 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x17, Zilx_lxsuwb_cg_cp_hazard_rd_raw_csr_iut_first_d3, Zilx_lxsuwb_cg_cp_hazard_rd_raw_csr_iut_first_d3_str)
+  .option pop
+#else
+  addi x10, x10, 2*SIG_STRIDE # skip test data
+#endif // defined(F_SUPPORTED)
+
+# Testcase cp_hazard_rd RAW: IUT first; partner mul rs2, IUT lxsuwb rd, delay 0
+#if defined(ZMMUL_SUPPORTED)
+  .option push
+  .option arch, +zmmul
+  RVTEST_TESTDATA_LOAD_INT(x10, x7) # load rs1: x7 = 0xd34b437cdc7650de
+  RVTEST_TESTDATA_LOAD_INT(x10, x23) # load rs2: x23 = 0xa9434679367f2837
+  RVTEST_TESTDATA_LOAD_INT(x10, x27) # load index: x27 = 0x336740cb9e4090fb
+  addi x13, x10, 0 # copy target address into base
+  slli x25, x27, 32 # discard the upper 32 index bits
+  srli x25, x25, 32 # zero-extend the 32-bit index
+  sub x13, x13, x25 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+  nop # vary the pair's fetch alignment
+Zilx_lxsuwb_cg_cp_hazard_rd_raw_mult_iut_first_d0:
+  lxsuwb x23, (x13), x27
+  mul x31, x7, x23 # perform operation
+  # Check if x31 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x31, Zilx_lxsuwb_cg_cp_hazard_rd_raw_mult_iut_first_d0, Zilx_lxsuwb_cg_cp_hazard_rd_raw_mult_iut_first_d0_str)
+  # Check if x23 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x23, Zilx_lxsuwb_cg_cp_hazard_rd_raw_mult_iut_first_d0, Zilx_lxsuwb_cg_cp_hazard_rd_raw_mult_iut_first_d0_str)
+  .option pop
+#else
+  addi x10, x10, 4*SIG_STRIDE # skip test data
+#endif // defined(ZMMUL_SUPPORTED)
+
+# Testcase cp_hazard_rd RAW: IUT first; partner mul rs1, IUT lxsuwb rd, delay 2
+#if defined(ZMMUL_SUPPORTED)
+  .option push
+  .option arch, +zmmul
+  RVTEST_TESTDATA_LOAD_INT(x10, x25) # load rs1: x25 = 0x1f75869410832eee
+  RVTEST_TESTDATA_LOAD_INT(x10, x31) # load rs2: x31 = 0xb0d27c1604ab8a47
+  RVTEST_TESTDATA_LOAD_INT(x10, x21) # load index: x21 = 0x0cba4358309c6cd2
+  addi x24, x10, 0 # copy target address into base
+  slli x7, x21, 32 # discard the upper 32 index bits
+  srli x7, x7, 32 # zero-extend the 32-bit index
+  sub x24, x24, x7 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+  nop # vary the pair's fetch alignment
+Zilx_lxsuwb_cg_cp_hazard_rd_raw_mult_iut_first_d2:
+  lxsuwb x25, (x24), x21
+  addi x17, x0, 1 # delay: independent of both instructions
+  addi x17, x0, 2 # delay: independent of both instructions
+  mul x12, x25, x31 # perform operation
+  # Check if x12 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x12, Zilx_lxsuwb_cg_cp_hazard_rd_raw_mult_iut_first_d2, Zilx_lxsuwb_cg_cp_hazard_rd_raw_mult_iut_first_d2_str)
+  # Check if x25 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x25, Zilx_lxsuwb_cg_cp_hazard_rd_raw_mult_iut_first_d2, Zilx_lxsuwb_cg_cp_hazard_rd_raw_mult_iut_first_d2_str)
+  .option pop
+#else
+  addi x10, x10, 4*SIG_STRIDE # skip test data
+#endif // defined(ZMMUL_SUPPORTED)
+
+# Testcase cp_hazard_rd RAW: IUT first; partner fmv.w.x rs1, IUT lxsuwb rd, delay 0
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  RVTEST_TESTDATA_LOAD_INT(x10, x22) # load rs1: x22 = 0x5dbe7a511be776a1
+  fsflagsi 0b00000 # clear all fflags
+  RVTEST_TESTDATA_LOAD_INT(x10, x7) # load index: x7 = 0x1b11359ff5743ae1
+  addi x14, x10, 0 # copy target address into base
+  slli x23, x7, 32 # discard the upper 32 index bits
+  srli x23, x23, 32 # zero-extend the 32-bit index
+  sub x14, x14, x23 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+  nop # vary the pair's fetch alignment
+Zilx_lxsuwb_cg_cp_hazard_rd_raw_float_iut_first_d0:
+  lxsuwb x22, (x14), x7
+  fmv.w.x f3, x22 # perform operation
+  # Check if f3 contains the expected result. Also checks fflags. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x1, x5, x4, f4, f3, Zilx_lxsuwb_cg_cp_hazard_rd_raw_float_iut_first_d0, Zilx_lxsuwb_cg_cp_hazard_rd_raw_float_iut_first_d0_str)
+  # Check if x22 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x22, Zilx_lxsuwb_cg_cp_hazard_rd_raw_float_iut_first_d0, Zilx_lxsuwb_cg_cp_hazard_rd_raw_float_iut_first_d0_str)
+  .option pop
+#else
+  addi x10, x10, 3*SIG_STRIDE # skip test data
+#endif // defined(F_SUPPORTED)
+
+# Testcase cp_hazard_rd RAW: IUT first; partner fmv.w.x rs1, IUT lxsuwb rd, delay 1
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  RVTEST_TESTDATA_LOAD_INT(x10, x29) # load rs1: x29 = 0x46109f6f845c58dc
+  fsflagsi 0b00000 # clear all fflags
+  RVTEST_TESTDATA_LOAD_INT(x10, x8) # load index: x8 = 0x8a89cf2763221638
+  addi x16, x10, 0 # copy target address into base
+  slli x7, x8, 32 # discard the upper 32 index bits
+  srli x7, x7, 32 # zero-extend the 32-bit index
+  sub x16, x16, x7 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+  nop # vary the pair's fetch alignment
+Zilx_lxsuwb_cg_cp_hazard_rd_raw_float_iut_first_d1:
+  lxsuwb x29, (x16), x8
+  addi x31, x0, 1 # delay: independent of both instructions
+  fmv.w.x f17, x29 # perform operation
+  # Check if f17 contains the expected result. Also checks fflags. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x1, x5, x4, f4, f17, Zilx_lxsuwb_cg_cp_hazard_rd_raw_float_iut_first_d1, Zilx_lxsuwb_cg_cp_hazard_rd_raw_float_iut_first_d1_str)
+  # Check if x29 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x29, Zilx_lxsuwb_cg_cp_hazard_rd_raw_float_iut_first_d1, Zilx_lxsuwb_cg_cp_hazard_rd_raw_float_iut_first_d1_str)
+  .option pop
+#else
+  addi x10, x10, 3*SIG_STRIDE # skip test data
+#endif // defined(F_SUPPORTED)
+
+# Testcase cp_hazard_rd WAR: partner first; partner addi rs1, IUT lxsuwb rd, delay 0
+  RVTEST_TESTDATA_LOAD_INT(x10, x29) # load rs1: x29 = 0xfa07f53d70f70f51
+  RVTEST_TESTDATA_LOAD_INT(x10, x9) # load index: x9 = 0xe94bc71313f3a9a0
+  addi x31, x10, 0 # copy target address into base
+  slli x8, x9, 32 # discard the upper 32 index bits
+  srli x8, x8, 32 # zero-extend the 32-bit index
+  sub x31, x31, x8 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+Zilx_lxsuwb_cg_cp_hazard_rd_war_alu_d0:
+  addi x6, x29, -1229 # perform operation
+  lxsuwb x29, (x31), x9
+  # Check if x29 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x29, Zilx_lxsuwb_cg_cp_hazard_rd_war_alu_d0, Zilx_lxsuwb_cg_cp_hazard_rd_war_alu_d0_str)
+  # Check if x6 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x6, Zilx_lxsuwb_cg_cp_hazard_rd_war_alu_d0, Zilx_lxsuwb_cg_cp_hazard_rd_war_alu_d0_str)
+
+# Testcase cp_hazard_rd WAR: partner first; partner addi rs1, IUT lxsuwb rd, delay 2
+  RVTEST_TESTDATA_LOAD_INT(x10, x7) # load rs1: x7 = 0x7ff9478a0b93e0b9
+  RVTEST_TESTDATA_LOAD_INT(x10, x16) # load index: x16 = 0x6903b5da4b8d7678
+  addi x31, x10, 0 # copy target address into base
+  slli x25, x16, 32 # discard the upper 32 index bits
+  srli x25, x25, 32 # zero-extend the 32-bit index
+  sub x31, x31, x25 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+Zilx_lxsuwb_cg_cp_hazard_rd_war_alu_d2:
+  addi x15, x7, -990 # perform operation
+  addi x26, x0, 1 # delay: independent of both instructions
+  addi x26, x0, 2 # delay: independent of both instructions
+  lxsuwb x7, (x31), x16
+  # Check if x7 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x7, Zilx_lxsuwb_cg_cp_hazard_rd_war_alu_d2, Zilx_lxsuwb_cg_cp_hazard_rd_war_alu_d2_str)
+  # Check if x15 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x15, Zilx_lxsuwb_cg_cp_hazard_rd_war_alu_d2, Zilx_lxsuwb_cg_cp_hazard_rd_war_alu_d2_str)
+
+# Testcase cp_hazard_rd WAW: IUT first; partner sha256sig0 rd, IUT lxsuwb rd, delay 0
+#if defined(ZKNH_SUPPORTED)
+  .option push
+  .option arch, +zknh
+  RVTEST_TESTDATA_LOAD_INT(x10, x15) # load rs1: x15 = 0x962dcbf9964a63ac
+  RVTEST_TESTDATA_LOAD_INT(x10, x21) # load index: x21 = 0xcbf7f592659aa55b
+  addi x23, x10, 0 # copy target address into base
+  slli x26, x21, 32 # discard the upper 32 index bits
+  srli x26, x26, 32 # zero-extend the 32-bit index
+  sub x23, x23, x26 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+Zilx_lxsuwb_cg_cp_hazard_rd_waw_complex_iut_first_d0:
+  lxsuwb x20, (x23), x21
+  sha256sig0 x20, x15 # perform operation
+  # Check if x20 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x20, Zilx_lxsuwb_cg_cp_hazard_rd_waw_complex_iut_first_d0, Zilx_lxsuwb_cg_cp_hazard_rd_waw_complex_iut_first_d0_str)
+  # Check if x20 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x20, Zilx_lxsuwb_cg_cp_hazard_rd_waw_complex_iut_first_d0, Zilx_lxsuwb_cg_cp_hazard_rd_waw_complex_iut_first_d0_str)
+  .option pop
+#else
+  addi x10, x10, 3*SIG_STRIDE # skip test data
+#endif // defined(ZKNH_SUPPORTED)
+
+# Testcase cp_hazard_rd WAW: IUT first; partner sha256sig0 rd, IUT lxsuwb rd, delay 1
+#if defined(ZKNH_SUPPORTED)
+  .option push
+  .option arch, +zknh
+  RVTEST_TESTDATA_LOAD_INT(x10, x21) # load rs1: x21 = 0x3997ed185540e1ea
+  RVTEST_TESTDATA_LOAD_INT(x10, x13) # load index: x13 = 0xb9d6734395f9d631
+  addi x19, x10, 0 # copy target address into base
+  slli x28, x13, 32 # discard the upper 32 index bits
+  srli x28, x28, 32 # zero-extend the 32-bit index
+  sub x19, x19, x28 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+Zilx_lxsuwb_cg_cp_hazard_rd_waw_complex_iut_first_d1:
+  lxsuwb x14, (x19), x13
+  addi x16, x0, 1 # delay: independent of both instructions
+  sha256sig0 x14, x21 # perform operation
+  # Check if x14 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x14, Zilx_lxsuwb_cg_cp_hazard_rd_waw_complex_iut_first_d1, Zilx_lxsuwb_cg_cp_hazard_rd_waw_complex_iut_first_d1_str)
+  # Check if x14 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x14, Zilx_lxsuwb_cg_cp_hazard_rd_waw_complex_iut_first_d1, Zilx_lxsuwb_cg_cp_hazard_rd_waw_complex_iut_first_d1_str)
+  .option pop
+#else
+  addi x10, x10, 3*SIG_STRIDE # skip test data
+#endif // defined(ZKNH_SUPPORTED)
+
+# Testcase cp_hazard_rd WAW: partner first; partner lw rd, IUT lxsuwb rd, delay 0
+  addi x8, x10, 919 # copy data_ptr to rs1 and adjust for offset
+  addi x10, x10, SIG_STRIDE # increment data_ptr
+  RVTEST_TESTDATA_LOAD_INT(x10, x21) # load index: x21 = 0x128840e501151660
+  addi x31, x10, 0 # copy target address into base
+  slli x27, x21, 32 # discard the upper 32 index bits
+  srli x27, x27, 32 # zero-extend the 32-bit index
+  sub x31, x31, x27 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+  nop # vary the pair's fetch alignment
+Zilx_lxsuwb_cg_cp_hazard_rd_waw_memory_d0:
+  lw x22, -919(x8) # perform load (0xd06319de6205d459)
+  lxsuwb x22, (x31), x21
+  # Check if x22 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x22, Zilx_lxsuwb_cg_cp_hazard_rd_waw_memory_d0, Zilx_lxsuwb_cg_cp_hazard_rd_waw_memory_d0_str)
+  # Check if x22 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x22, Zilx_lxsuwb_cg_cp_hazard_rd_waw_memory_d0, Zilx_lxsuwb_cg_cp_hazard_rd_waw_memory_d0_str)
+
+# Testcase cp_hazard_rd WAW: partner first; partner lw rd, IUT lxsuwb rd, delay 1
+  addi x18, x10, 1311 # copy data_ptr to rs1 and adjust for offset
+  addi x10, x10, SIG_STRIDE # increment data_ptr
+  RVTEST_TESTDATA_LOAD_INT(x10, x14) # load index: x14 = 0x4a87e8e5e01a683e
+  addi x19, x10, 0 # copy target address into base
+  slli x28, x14, 32 # discard the upper 32 index bits
+  srli x28, x28, 32 # zero-extend the 32-bit index
+  sub x19, x19, x28 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+Zilx_lxsuwb_cg_cp_hazard_rd_waw_memory_d1:
+  lw x20, -1311(x18) # perform load (0x1cf68006be230a50)
+  addi x30, x0, 1 # delay: independent of both instructions
+  lxsuwb x20, (x19), x14
+  # Check if x20 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x20, Zilx_lxsuwb_cg_cp_hazard_rd_waw_memory_d1, Zilx_lxsuwb_cg_cp_hazard_rd_waw_memory_d1_str)
+  # Check if x20 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x20, Zilx_lxsuwb_cg_cp_hazard_rd_waw_memory_d1, Zilx_lxsuwb_cg_cp_hazard_rd_waw_memory_d1_str)
+
+/////////////////////////////////
+// cp_hazard_mem_load
+/////////////////////////////////
+
+# Testcase cp_hazard_mem_load RAW: partner first; partner amoswap.d rs1, IUT lxsuwb mem, delay 0
+#if defined(ZAAMO_SUPPORTED)
+  .option push
+  .option arch, +zaamo
+  RVTEST_TESTDATA_LOAD_INT(x10, x29) # load index: x29 = 0x0000000000000006
+  addi x24, x10, 0 # copy target address into base
+  slli x21, x29, 32 # discard the upper 32 index bits
+  srli x21, x21, 32 # zero-extend the 32-bit index
+  sub x24, x24, x21 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+  RVTEST_TESTDATA_LOAD_INT(x10, x22) # load value in memory: x22 = 0xe3e96584661e1a4a
+  RVTEST_TESTDATA_LOAD_INT(x10, x14) # load rs2: x14 = 0x66828e1688edc2e6
+  LA(x24, scratch) # load base address into rs1
+  SREG x22, 0(x24) # store value into memory at address in rs1
+  nop # vary the pair's fetch alignment
+Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_memory_d0:
+  amoswap.d x17, x14, (x24) # perform operation
+  lxsuwb x19, (x24), x29
+  # Check if x19 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x19, Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_memory_d0, Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_memory_d0_str)
+  LA(x24, scratch) # restore the shared base address
+  # Check if x17 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x17, Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_memory_d0, Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_memory_d0_str)
+  LREG x24, 0(x24) # Load the updated value from memory
+  # Check if x24 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x24, Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_memory_d0, Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_memory_d0_str)
+  .option pop
+#else
+  addi x10, x10, 4*SIG_STRIDE # skip test data
+#endif // defined(ZAAMO_SUPPORTED)
+
+# Testcase cp_hazard_mem_load RAW: partner first; partner amoswap.d rs1, IUT lxsuwb mem, delay 3
+#if defined(ZAAMO_SUPPORTED)
+  .option push
+  .option arch, +zaamo
+  RVTEST_TESTDATA_LOAD_INT(x10, x17) # load index: x17 = 0x0000000000000001
+  addi x13, x10, 0 # copy target address into base
+  slli x23, x17, 32 # discard the upper 32 index bits
+  srli x23, x23, 32 # zero-extend the 32-bit index
+  sub x13, x13, x23 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+  RVTEST_TESTDATA_LOAD_INT(x10, x14) # load value in memory: x14 = 0x19da206a67a528e0
+  RVTEST_TESTDATA_LOAD_INT(x10, x24) # load rs2: x24 = 0x64a04500b66e6fe9
+  LA(x13, scratch) # load base address into rs1
+  SREG x14, 0(x13) # store value into memory at address in rs1
+Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_memory_d3:
+  amoswap.d x25, x24, (x13) # perform operation
+  addi x15, x0, 1 # delay: independent of both instructions
+  addi x15, x0, 2 # delay: independent of both instructions
+  addi x15, x0, 3 # delay: independent of both instructions
+  lxsuwb x28, (x13), x17
+  # Check if x28 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x28, Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_memory_d3, Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_memory_d3_str)
+  LA(x13, scratch) # restore the shared base address
+  # Check if x25 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x25, Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_memory_d3, Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_memory_d3_str)
+  LREG x13, 0(x13) # Load the updated value from memory
+  # Check if x13 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x13, Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_memory_d3, Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_memory_d3_str)
+  .option pop
+#else
+  addi x10, x10, 4*SIG_STRIDE # skip test data
+#endif // defined(ZAAMO_SUPPORTED)
+
+# Testcase cp_hazard_mem_load RAW: partner first; partner fsw rs1, IUT lxsuwb mem, delay 0
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  RVTEST_TESTDATA_LOAD_INT(x10, x29) # load index: x29 = 0x0000000000000002
+  addi x14, x10, 0 # copy target address into base
+  slli x27, x29, 32 # discard the upper 32 index bits
+  srli x27, x27, 32 # zero-extend the 32-bit index
+  sub x14, x14, x27 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f9) # load fs2: f9 = 0x60ddf345
+  fsflagsi 0b00000 # clear all fflags
+  LA(x14, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x10, x25) # load store canary: x25 = 0xd2691ea74db836e5
+  SREG x25, 0(x14) # fill store target with canary
+  addi x14, x14, 0 # adjust base address for offset
+  nop # vary the pair's fetch alignment
+Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_float_d0:
+  fsw f9, 0(x14) # perform store
+  lxsuwb x11, (x14), x29
+  # Check if x11 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x11, Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_float_d0, Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_float_d0_str)
+  LA(x14, scratch) # restore the shared base address
+  addi x14, x14, 0 # restore base address
+  LREG x25, 0(x14) # load store target for checking
+  # Check if x25 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x25, Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_float_d0, Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_float_d0_str)
+  # Check fflags. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD_FFLAGS(x1, x5, x4, Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_float_d0, Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_float_d0_str)
+  .option pop
+#else
+  addi x10, x10, 4*SIG_STRIDE # skip test data
+#endif // defined(F_SUPPORTED)
+
+# Testcase cp_hazard_mem_load RAW: partner first; partner fsw rs1, IUT lxsuwb mem, delay 1
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  RVTEST_TESTDATA_LOAD_INT(x10, x15) # load index: x15 = 0x0000000000000003
+  addi x7, x10, 0 # copy target address into base
+  slli x18, x15, 32 # discard the upper 32 index bits
+  srli x18, x18, 32 # zero-extend the 32-bit index
+  sub x7, x7, x18 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f27) # load fs2: f27 = 0x9111cbcd
+  fsflagsi 0b00000 # clear all fflags
+  LA(x7, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x10, x12) # load store canary: x12 = 0xd2691ea74db836e5
+  SREG x12, 0(x7) # fill store target with canary
+  addi x7, x7, 0 # adjust base address for offset
+  nop # vary the pair's fetch alignment
+Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_float_d1:
+  fsw f27, 0(x7) # perform store
+  addi x3, x0, 1 # delay: independent of both instructions
+  lxsuwb x16, (x7), x15
+  # Check if x16 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x16, Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_float_d1, Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_float_d1_str)
+  LA(x7, scratch) # restore the shared base address
+  addi x7, x7, 0 # restore base address
+  LREG x12, 0(x7) # load store target for checking
+  # Check if x12 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x12, Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_float_d1, Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_float_d1_str)
+  # Check fflags. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD_FFLAGS(x1, x5, x4, Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_float_d1, Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_float_d1_str)
+  .option pop
+#else
+  addi x10, x10, 4*SIG_STRIDE # skip test data
+#endif // defined(F_SUPPORTED)
+
+# Testcase cp_hazard_mem_load WAR: IUT first; partner sd rs1, IUT lxsuwb mem, delay 0
+  RVTEST_TESTDATA_LOAD_INT(x10, x26) # load index: x26 = 0x0000000000000001
+  addi x20, x10, 0 # copy target address into base
+  slli x11, x26, 32 # discard the upper 32 index bits
+  srli x11, x11, 32 # zero-extend the 32-bit index
+  sub x20, x20, x11 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+  RVTEST_TESTDATA_LOAD_INT(x10, x15) # load rs2: x15 = 0xcdbe9d847ab2bec3
+  LA(x20, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x10, x9) # load store canary: x9 = 0xd2691ea74db836e5
+  SREG x9, 0(x20) # fill store target with canary
+  addi x20, x20, 0 # adjust base address for offset
+Zilx_lxsuwb_cg_cp_hazard_mem_load_war_memory_iut_first_d0:
+  lxsuwb x29, (x20), x26
+  sd x15, 0(x20) # perform store
+  addi x20, x20, 0 # restore base address
+  LREG x9, 0(x20) # load store target for checking
+  # Check if x9 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x9, Zilx_lxsuwb_cg_cp_hazard_mem_load_war_memory_iut_first_d0, Zilx_lxsuwb_cg_cp_hazard_mem_load_war_memory_iut_first_d0_str)
+  LA(x20, scratch) # restore the shared base address
+  # Check if x29 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x29, Zilx_lxsuwb_cg_cp_hazard_mem_load_war_memory_iut_first_d0, Zilx_lxsuwb_cg_cp_hazard_mem_load_war_memory_iut_first_d0_str)
+
+# Testcase cp_hazard_mem_load WAR: IUT first; partner sd rs1, IUT lxsuwb mem, delay 2
+  RVTEST_TESTDATA_LOAD_INT(x10, x7) # load index: x7 = 0x0000000000000005
+  addi x25, x10, 0 # copy target address into base
+  slli x6, x7, 32 # discard the upper 32 index bits
+  srli x6, x6, 32 # zero-extend the 32-bit index
+  sub x25, x25, x6 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+  RVTEST_TESTDATA_LOAD_INT(x10, x3) # load rs2: x3 = 0x347eaeeea3246a8e
+  LA(x16, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x10, x27) # load store canary: x27 = 0xd2691ea74db836e5
+  SREG x27, 0(x16) # fill store target with canary
+  addi x16, x16, 0 # adjust base address for offset
+  mv x25, x16 # the two instructions have separate base registers
+  LA(x8, scratch + 128)
+  SREG x25, 0(x8)
+  LREG x25, 0(x8) # stall the reader: rewrite a source with the same value
+Zilx_lxsuwb_cg_cp_hazard_mem_load_war_memory_iut_first_d2:
+  lxsuwb x18, (x25), x7
+  addi x8, x0, 1 # delay: independent of both instructions
+  addi x8, x0, 2 # delay: independent of both instructions
+  sd x3, 0(x16) # perform store
+  addi x16, x16, 0 # restore base address
+  LREG x27, 0(x16) # load store target for checking
+  # Check if x27 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x27, Zilx_lxsuwb_cg_cp_hazard_mem_load_war_memory_iut_first_d2, Zilx_lxsuwb_cg_cp_hazard_mem_load_war_memory_iut_first_d2_str)
+  LA(x25, scratch) # restore the shared base address
+  # Check if x18 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x18, Zilx_lxsuwb_cg_cp_hazard_mem_load_war_memory_iut_first_d2, Zilx_lxsuwb_cg_cp_hazard_mem_load_war_memory_iut_first_d2_str)
+
+# Testcase cp_hazard_mem_load RAW: partner first; partner sd rs1, IUT lxsuwb mem, delay 0
+#if defined(M_SUPPORTED)
+  .option push
+  .option arch, +m
+  RVTEST_TESTDATA_LOAD_INT(x10, x24) # load index: x24 = 0x0000000000000004
+  addi x26, x10, 0 # copy target address into base
+  slli x11, x24, 32 # discard the upper 32 index bits
+  srli x11, x11, 32 # zero-extend the 32-bit index
+  sub x26, x26, x11 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+  RVTEST_TESTDATA_LOAD_INT(x10, x20) # load rs2: x20 = 0x047cf0c6581a1dbf
+  LA(x15, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x10, x6) # load store canary: x6 = 0xd2691ea74db836e5
+  SREG x6, 0(x15) # fill store target with canary
+  addi x15, x15, 0 # adjust base address for offset
+  mv x26, x15 # the two instructions have separate base registers
+  LI(x9, 1)
+  divu x15, x15, x9 # the store's address arrives late
+  divu x20, x20, x9 # and so does its data
+Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_memory_slow_d0:
+  sd x20, 0(x15) # perform store
+  lxsuwb x25, (x26), x24
+  # Check if x25 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x25, Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_memory_slow_d0, Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_memory_slow_d0_str)
+  LA(x26, scratch) # restore the shared base address
+  addi x15, x15, 0 # restore base address
+  LREG x6, 0(x15) # load store target for checking
+  # Check if x6 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x6, Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_memory_slow_d0, Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_memory_slow_d0_str)
+  .option pop
+#else
+  addi x10, x10, 4*SIG_STRIDE # skip test data
+#endif // defined(M_SUPPORTED)
+
+# Testcase cp_hazard_mem_load RAW: partner first; partner sd rs1, IUT lxsuwb mem, delay 1
+#if defined(M_SUPPORTED)
+  .option push
+  .option arch, +m
+  RVTEST_TESTDATA_LOAD_INT(x10, x29) # load index: x29 = 0x0000000000000006
+  addi x21, x10, 0 # copy target address into base
+  slli x20, x29, 32 # discard the upper 32 index bits
+  srli x20, x20, 32 # zero-extend the 32-bit index
+  sub x21, x21, x20 # choose base so base + index selects test data
+  addi x10, x10, 1*SIG_STRIDE # increment data_ptr
+  RVTEST_TESTDATA_LOAD_INT(x10, x15) # load rs2: x15 = 0x69cf135954bd59a0
+  LA(x31, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x10, x18) # load store canary: x18 = 0xd2691ea74db836e5
+  SREG x18, 0(x31) # fill store target with canary
+  addi x31, x31, 0 # adjust base address for offset
+  mv x21, x31 # the two instructions have separate base registers
+  LI(x26, 1)
+  divu x31, x31, x26 # the store's address arrives late
+  divu x15, x15, x26 # and so does its data
+  nop # vary the pair's fetch alignment
+Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_memory_slow_d1:
+  sd x15, 0(x31) # perform store
+  addi x8, x0, 1 # delay: independent of both instructions
+  lxsuwb x3, (x21), x29
+  # Check if x3 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x3, Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_memory_slow_d1, Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_memory_slow_d1_str)
+  LA(x21, scratch) # restore the shared base address
+  addi x31, x31, 0 # restore base address
+  LREG x18, 0(x31) # load store target for checking
+  # Check if x18 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x1, x5, x4, x18, Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_memory_slow_d1, Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_memory_slow_d1_str)
+  .option pop
+#else
+  addi x10, x10, 4*SIG_STRIDE # skip test data
+#endif // defined(M_SUPPORTED)
+
   mv x2, x1 # restore signature pointer to default register for teardown
 
 // Instantiate trap handlers and other epilog code, call RVMODEL_HALT at end of test
@@ -2736,6 +3924,176 @@ RVTEST_DATA_BEGIN
 .dword 0x0000000000000080
 .dword 0xb1ef28c17983ad35
 .dword 0x00000000000000ff
+.dword 0x9890fd21ffae62f9
+.dword 0x4519ff593d21f623
+.dword 0xaf3e107ee5eb3232
+.dword 0xdd6ceb67a6c6a61e
+.dword 0x28057180e6f161b7
+.dword 0x39742e03881a37b2
+.dword 0x237868a6ccfb9b15
+.dword 0x0000000000000000
+.dword 0xe95d1715bfb2963c
+.dword 0xdafad80db4856062
+.dword 0x2603b0b5b27cc6f2
+.dword 0x0000000000000000
+.dword 0x09bf34379ed314dd
+.dword 0x28cd1b9059d51380
+.dword 0x60113e081d28ee3f
+.dword 0x0000000000000001
+.dword 0x87961d6a7c0aaa06
+.dword 0x1036a3c878a18062
+.dword 0xdeec221398bc1634
+.dword 0x0000000000000001
+.dword 0xaf5129fc3e02c680
+.dword 0xe3101d85451a453c
+.dword 0xc730f9499f79b3e6
+.dword 0xbb7df220b9878aad
+.dword 0x0d4d675e4aacd95d
+.dword 0xa9467db76b8c5794
+.dword 0x32e12c2793390395
+.dword 0x2bc6311c2ad4dec9
+.dword 0x0000000028447b17
+.dword 0x8a131438c9f633e7
+.dword 0xa0f7deed7aab9c8e
+.dword 0x00000000151537a5
+.dword 0x32133b0ae363f877
+.dword 0x1e4683f010fb0909
+.dword 0xd092ecda7a66e563
+.dword 0x50964f8e09238b88
+.dword 0xfcfdac60ae4bd89f
+.dword 0x7f1af5442c8c5425
+.dword 0x942682ad41ca0498
+.dword 0xba0b0056972e4a24
+.dword 0x2cb358d12c0a546d
+.dword 0x0000000000000000
+.dword 0x8712c3bc7b31ed9a
+.dword 0x9fd0c2df28485f00
+.dword 0x301e33b467e40450
+.dword 0x0000000000000000
+.dword 0x406c6cbd02e445d3
+.dword 0xc0c686ac0ed7e2c8
+.dword 0xa32444cd2dfa9db8
+.dword 0x0000000000000001
+.dword 0x2b5ad3ba09c2a2e0
+.dword 0xd565fc32bb277f4d
+.dword 0xa07f6586527b9286
+.dword 0x0000000000000001
+.dword 0x1cb746ec36559b5b
+.dword 0x6352f57d62b532cb
+.dword 0xd87d4e1d31163d6d
+.dword 0xa8578c8109648559
+.dword 0xab96470c9f1a6e71
+.dword 0x4e0812779cd78fe6
+.dword 0x4837f4300950082c
+.dword 0x152cc9ffec7d6872
+.dword 0x000000001df7aeca
+.dword 0x4b7d94cbabefc56d
+.dword 0xe4ce5230afeecdcb
+.dword 0xffffffffb5d3c5da
+.dword 0xf84347ce66434173
+.dword 0x526fef249d64978e
+.dword 0xa696efdd10edffaa
+.dword 0x2132a60eccc5d9dd
+.dword 0x2a9c32c90c149325
+.dword 0xa55814c36422f89d
+.dword 0x440453529b959d5f
+.dword 0x954b1457ecfcacfc
+.dword 0xa613da7b4a0e7244
+.dword 0x76c1700f51d09da7
+.dword 0xb45e3a485ccb4a72
+.dword 0x0dbac46e14df5161
+.dword 0x653d143a72500f45
+.dword 0x29a0267a13370120
+.dword 0x4a0eaf66d54755b0
+.dword 0xe266935054dd586d
+.dword 0x3eba8de4f2011b41
+.dword 0x94191af57a3d19ef
+.dword 0x0103adf30e8dbf99
+.dword 0xd2691ea74db836e5
+.dword 0x4fc95b123f855f1b
+.dword 0x25b2a412f81b5f4b
+.dword 0x3ea7ea44ef7554d1
+.dword 0xd2691ea74db836e5
+.dword 0xbfd3b50485f9ddf8
+.dword 0xfd55687bafe94ed4
+.dword 0xbcdafbefb904e4cf
+.dword 0x44504cb288a9b9f8
+.dword 0x3fb374bc394750ac
+.dword 0x277825dd0b6dd347
+.dword 0xccda79c0622c7c77
+.dword 0xb67769fbb8f15b39
+.dword 0x5708f8273a42ca4e
+.dword 0x0234544669653174
+.dword 0x9ecc26b75c713cf8
+.dword 0x0f59d7451de1ebca
+.dword 0x81436afb8e95a281
+.dword 0x95882f28b1b5aeab
+.dword 0xc25ec7833028a744
+.dword 0xb2cf056396c952fc
+.dword 0xd34b437cdc7650de
+.dword 0xa9434679367f2837
+.dword 0x336740cb9e4090fb
+.dword 0xfa6dac74b6db16bb
+.dword 0x1f75869410832eee
+.dword 0xb0d27c1604ab8a47
+.dword 0x0cba4358309c6cd2
+.dword 0x90cbbcbc05c2cb30
+.dword 0x5dbe7a511be776a1
+.dword 0x1b11359ff5743ae1
+.dword 0xf5d6ebd7b9696afc
+.dword 0x46109f6f845c58dc
+.dword 0x8a89cf2763221638
+.dword 0x2b00cc49f94512d6
+.dword 0xfa07f53d70f70f51
+.dword 0xe94bc71313f3a9a0
+.dword 0xc1b9502a6553b82c
+.dword 0x7ff9478a0b93e0b9
+.dword 0x6903b5da4b8d7678
+.dword 0x39140257d290ecc8
+.dword 0x962dcbf9964a63ac
+.dword 0xcbf7f592659aa55b
+.dword 0x91762761998a91d7
+.dword 0x3997ed185540e1ea
+.dword 0xb9d6734395f9d631
+.dword 0xd9cc2c68a747b202
+.dword 0xd06319de6205d459
+.dword 0x128840e501151660
+.dword 0x414eeed72491995a
+.dword 0x1cf68006be230a50
+.dword 0x4a87e8e5e01a683e
+.dword 0x9bb7c54d76a7bc8e
+.dword 0x0000000000000006
+.dword 0xb3d0bbbddb23bfcd
+.dword 0xe3e96584661e1a4a
+.dword 0x66828e1688edc2e6
+.dword 0x0000000000000001
+.dword 0xdb0ebaf5649913f9
+.dword 0x19da206a67a528e0
+.dword 0x64a04500b66e6fe9
+.dword 0x0000000000000002
+.dword 0x073189a2d883c177
+.dword 0x0000000060ddf345
+.dword 0xd2691ea74db836e5
+.dword 0x0000000000000003
+.dword 0xf3114951d376d695
+.dword 0xffffffff9111cbcd
+.dword 0xd2691ea74db836e5
+.dword 0x0000000000000001
+.dword 0x3e0e1b28f9c221e9
+.dword 0xcdbe9d847ab2bec3
+.dword 0xd2691ea74db836e5
+.dword 0x0000000000000005
+.dword 0xff69ed4932a0138c
+.dword 0x347eaeeea3246a8e
+.dword 0xd2691ea74db836e5
+.dword 0x0000000000000004
+.dword 0x2b1b6ec79c3b18f0
+.dword 0x047cf0c6581a1dbf
+.dword 0xd2691ea74db836e5
+.dword 0x0000000000000006
+.dword 0x28e9fddf3abadd02
+.dword 0x69cf135954bd59a0
+.dword 0xd2691ea74db836e5
 
 // Testcase strings
 Zilx_lxsuwb_cg_cp_rs1_b0_str: .string "\"test: 1; cg: Zilx_lxsuwb_cg; cp: cp_rs1; bin: b0\""
@@ -2930,6 +4288,54 @@ Zilx_lxsuwb_cg_cp_memval_byte_0xff_str: .string "\"test: 189; cg: Zilx_lxsuwb_cg
 Zilx_lxsuwb_cg_cp_custom_zilx_aliases_shared_sources_str: .string "\"test: 190; cg: Zilx_lxsuwb_cg; cp: cp_custom_zilx_aliases; bin: shared_sources\""
 Zilx_lxsuwb_cg_cp_custom_zilx_aliases_shared_all_str: .string "\"test: 191; cg: Zilx_lxsuwb_cg; cp: cp_custom_zilx_aliases; bin: shared_all\""
 Zilx_lxsuwb_cg_cp_custom_zilx_aliases_zero_base_str: .string "\"test: 192; cg: Zilx_lxsuwb_cg; cp: cp_custom_zilx_aliases; bin: zero_base\""
+Zilx_lxsuwb_cg_cp_hazard_rs1_raw_alu_d0_str: .string "\"test: 193; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rs1; bin: raw_alu_d0\""
+Zilx_lxsuwb_cg_cp_hazard_rs1_raw_alu_d2_str: .string "\"test: 194; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rs1; bin: raw_alu_d2\""
+Zilx_lxsuwb_cg_cp_hazard_rs1_raw_complex_d0_str: .string "\"test: 195; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rs1; bin: raw_complex_d0\""
+Zilx_lxsuwb_cg_cp_hazard_rs1_raw_complex_d1_str: .string "\"test: 196; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rs1; bin: raw_complex_d1\""
+Zilx_lxsuwb_cg_cp_hazard_rs1_raw_mult_d0_str: .string "\"test: 197; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rs1; bin: raw_mult_d0\""
+Zilx_lxsuwb_cg_cp_hazard_rs1_raw_mult_d1_str: .string "\"test: 198; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rs1; bin: raw_mult_d1\""
+Zilx_lxsuwb_cg_cp_hazard_rs1_raw_memory_d0_str: .string "\"test: 199; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rs1; bin: raw_memory_d0\""
+Zilx_lxsuwb_cg_cp_hazard_rs1_raw_memory_d1_str: .string "\"test: 200; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rs1; bin: raw_memory_d1\""
+Zilx_lxsuwb_cg_cp_hazard_rs1_raw_float_d0_str: .string "\"test: 201; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rs1; bin: raw_float_d0\""
+Zilx_lxsuwb_cg_cp_hazard_rs1_raw_float_d1_str: .string "\"test: 202; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rs1; bin: raw_float_d1\""
+Zilx_lxsuwb_cg_cp_hazard_rs2_raw_alu_d0_str: .string "\"test: 203; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rs2; bin: raw_alu_d0\""
+Zilx_lxsuwb_cg_cp_hazard_rs2_raw_alu_d2_str: .string "\"test: 204; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rs2; bin: raw_alu_d2\""
+Zilx_lxsuwb_cg_cp_hazard_rs2_raw_complex_d0_str: .string "\"test: 205; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rs2; bin: raw_complex_d0\""
+Zilx_lxsuwb_cg_cp_hazard_rs2_raw_complex_d1_str: .string "\"test: 206; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rs2; bin: raw_complex_d1\""
+Zilx_lxsuwb_cg_cp_hazard_rs2_raw_mult_d0_str: .string "\"test: 207; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rs2; bin: raw_mult_d0\""
+Zilx_lxsuwb_cg_cp_hazard_rs2_raw_mult_d3_str: .string "\"test: 208; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rs2; bin: raw_mult_d3\""
+Zilx_lxsuwb_cg_cp_hazard_rs2_raw_memory_d0_str: .string "\"test: 209; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rs2; bin: raw_memory_d0\""
+Zilx_lxsuwb_cg_cp_hazard_rs2_raw_memory_d2_str: .string "\"test: 210; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rs2; bin: raw_memory_d2\""
+Zilx_lxsuwb_cg_cp_hazard_rs2_raw_float_d0_str: .string "\"test: 211; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rs2; bin: raw_float_d0\""
+Zilx_lxsuwb_cg_cp_hazard_rs2_raw_float_d1_str: .string "\"test: 212; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rs2; bin: raw_float_d1\""
+Zilx_lxsuwb_cg_cp_hazard_rd_raw_alu_iut_first_d0_str: .string "\"test: 213; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rd; bin: raw_alu_iut_first_d0\""
+Zilx_lxsuwb_cg_cp_hazard_rd_raw_alu_iut_first_d1_str: .string "\"test: 214; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rd; bin: raw_alu_iut_first_d1\""
+Zilx_lxsuwb_cg_cp_hazard_rd_raw_complex_iut_first_d0_str: .string "\"test: 215; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rd; bin: raw_complex_iut_first_d0\""
+Zilx_lxsuwb_cg_cp_hazard_rd_raw_complex_iut_first_d3_str: .string "\"test: 216; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rd; bin: raw_complex_iut_first_d3\""
+Zilx_lxsuwb_cg_cp_hazard_rd_raw_memory_iut_first_d0_str: .string "\"test: 217; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rd; bin: raw_memory_iut_first_d0\""
+Zilx_lxsuwb_cg_cp_hazard_rd_raw_memory_iut_first_d3_str: .string "\"test: 218; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rd; bin: raw_memory_iut_first_d3\""
+Zilx_lxsuwb_cg_cp_hazard_rd_raw_control_iut_first_d0_str: .string "\"test: 219; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rd; bin: raw_control_iut_first_d0\""
+Zilx_lxsuwb_cg_cp_hazard_rd_raw_control_iut_first_d3_str: .string "\"test: 220; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rd; bin: raw_control_iut_first_d3\""
+Zilx_lxsuwb_cg_cp_hazard_rd_raw_csr_iut_first_d0_str: .string "\"test: 221; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rd; bin: raw_csr_iut_first_d0\""
+Zilx_lxsuwb_cg_cp_hazard_rd_raw_csr_iut_first_d3_str: .string "\"test: 222; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rd; bin: raw_csr_iut_first_d3\""
+Zilx_lxsuwb_cg_cp_hazard_rd_raw_mult_iut_first_d0_str: .string "\"test: 223; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rd; bin: raw_mult_iut_first_d0\""
+Zilx_lxsuwb_cg_cp_hazard_rd_raw_mult_iut_first_d2_str: .string "\"test: 224; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rd; bin: raw_mult_iut_first_d2\""
+Zilx_lxsuwb_cg_cp_hazard_rd_raw_float_iut_first_d0_str: .string "\"test: 225; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rd; bin: raw_float_iut_first_d0\""
+Zilx_lxsuwb_cg_cp_hazard_rd_raw_float_iut_first_d1_str: .string "\"test: 226; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rd; bin: raw_float_iut_first_d1\""
+Zilx_lxsuwb_cg_cp_hazard_rd_war_alu_d0_str: .string "\"test: 227; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rd; bin: war_alu_d0\""
+Zilx_lxsuwb_cg_cp_hazard_rd_war_alu_d2_str: .string "\"test: 228; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rd; bin: war_alu_d2\""
+Zilx_lxsuwb_cg_cp_hazard_rd_waw_complex_iut_first_d0_str: .string "\"test: 229; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rd; bin: waw_complex_iut_first_d0\""
+Zilx_lxsuwb_cg_cp_hazard_rd_waw_complex_iut_first_d1_str: .string "\"test: 230; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rd; bin: waw_complex_iut_first_d1\""
+Zilx_lxsuwb_cg_cp_hazard_rd_waw_memory_d0_str: .string "\"test: 231; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rd; bin: waw_memory_d0\""
+Zilx_lxsuwb_cg_cp_hazard_rd_waw_memory_d1_str: .string "\"test: 232; cg: Zilx_lxsuwb_cg; cp: cp_hazard_rd; bin: waw_memory_d1\""
+Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_memory_d0_str: .string "\"test: 233; cg: Zilx_lxsuwb_cg; cp: cp_hazard_mem_load; bin: raw_memory_d0\""
+Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_memory_d3_str: .string "\"test: 234; cg: Zilx_lxsuwb_cg; cp: cp_hazard_mem_load; bin: raw_memory_d3\""
+Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_float_d0_str: .string "\"test: 235; cg: Zilx_lxsuwb_cg; cp: cp_hazard_mem_load; bin: raw_float_d0\""
+Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_float_d1_str: .string "\"test: 236; cg: Zilx_lxsuwb_cg; cp: cp_hazard_mem_load; bin: raw_float_d1\""
+Zilx_lxsuwb_cg_cp_hazard_mem_load_war_memory_iut_first_d0_str: .string "\"test: 237; cg: Zilx_lxsuwb_cg; cp: cp_hazard_mem_load; bin: war_memory_iut_first_d0\""
+Zilx_lxsuwb_cg_cp_hazard_mem_load_war_memory_iut_first_d2_str: .string "\"test: 238; cg: Zilx_lxsuwb_cg; cp: cp_hazard_mem_load; bin: war_memory_iut_first_d2\""
+Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_memory_slow_d0_str: .string "\"test: 239; cg: Zilx_lxsuwb_cg; cp: cp_hazard_mem_load; bin: raw_memory_slow_d0\""
+Zilx_lxsuwb_cg_cp_hazard_mem_load_raw_memory_slow_d1_str: .string "\"test: 240; cg: Zilx_lxsuwb_cg; cp: cp_hazard_mem_load; bin: raw_memory_slow_d1\""
 
 // End of test data section and model specific data
 RVTEST_DATA_END

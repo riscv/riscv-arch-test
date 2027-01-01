@@ -28,6 +28,23 @@ def get_lmul_flag(lmul: float) -> str:
         return str(int(lmul))
 
 
+def vtype_flags(params: InstructionParams) -> str:
+    """The vtype immediate of a vset{i}vli."""
+    assert params.lmul is not None, "lmul must be set for vector instructions"
+    return f"e{params.sew}, m{get_lmul_flag(params.lmul)}, {'ta' if params.ta else 'tu'}, {'ma' if params.ma else 'mu'}"
+
+
+def vtype_operand(params: InstructionParams) -> tuple[list[str], str]:
+    """The setup and the vtype operand of a vset{i}vl{i}: vsetvl's rs2 if params has one, else an immediate."""
+    assert params.sew is not None and params.lmul is not None
+    flags = vtype_flags(params)
+    if params.rs2 is None:
+        return [], flags
+    vsew, vlmul = int(math.log2(params.sew)) - 3, int(math.log2(params.lmul)) & 0b111
+    vtype = bool(params.ma) << 7 | bool(params.ta) << 6 | vsew << 3 | vlmul
+    return [f"LI(x{params.rs2}, {vtype:#x}) # {flags}"], f"x{params.rs2}"
+
+
 def vector_sigupd_bytes(max_bytes: int, test_data: TestData, vdsew: int) -> int:
     sig_stride = max(test_data.xlen, test_data.flen, vdsew) // 8
     offset_bytes = (max_bytes + 4 + 7) & ~7
@@ -230,18 +247,11 @@ def reload_vtype(params: InstructionParams, vl_register_or_imm: str | int) -> st
     """
     Resets the vtype to the state that prep_base_v left it.
     """
-    assert params.lmul is not None, "lmul must be set for vector instructions"
-    lmul_flag = "m" + get_lmul_flag(params.lmul)
-
-    mask_flags = ""
-    mask_flags += ", ta" if params.ta else ", tu"
-    mask_flags += ", ma" if params.ma else ", mu"
-    flags = lmul_flag + mask_flags
-
+    flags = vtype_flags(params)
     if isinstance(vl_register_or_imm, str):
-        return f"vsetvli x{params.temp_reg}, {vl_register_or_imm}, e{params.sew}, {flags}"
+        return f"vsetvli x{params.temp_reg}, {vl_register_or_imm}, {flags}"
     else:
-        return f"vsetivli x{params.temp_reg}, {vl_register_or_imm}, e{params.sew}, {flags}"
+        return f"vsetivli x{params.temp_reg}, {vl_register_or_imm}, {flags}"
 
 
 def prep_base_v(
@@ -573,21 +583,13 @@ def generate_random_vl(params: InstructionParams, test_data: TestData, egs: int)
 
 
 def load_test_vtype(params: InstructionParams, random_vl_reg: str, *, force_vlmax: bool = False) -> str:
-    assert params.lmul is not None, "params.lmul must be set for a vector test"
-    lmul_flag = "m" + get_lmul_flag(params.lmul)
-
-    mask_flags = ""
-    mask_flags += ", ta" if params.ta else ", tu"
-    mask_flags += ", ma" if params.ma else ", mu"
-
-    flags = lmul_flag + mask_flags
-
+    flags = vtype_flags(params)
     if params.vl == "vlmax" or force_vlmax:
-        return f"vsetvli x{params.temp_reg}, x0, e{params.sew}, {flags}"
+        return f"vsetvli x{params.temp_reg}, x0, {flags}"
     elif params.vl == "random":
-        return f"vsetvli x{params.temp_reg}, {random_vl_reg}, e{params.sew}, {flags}"
+        return f"vsetvli x{params.temp_reg}, {random_vl_reg}, {flags}"
     else:
-        return f"vsetivli x{params.temp_reg}, {params.vl}, e{params.sew}, {flags}"
+        return f"vsetivli x{params.temp_reg}, {params.vl}, {flags}"
 
 
 def load_vec_regs(regs: list[VectorLoad], params: InstructionParams, test_data: TestData) -> tuple[list[str], str]:

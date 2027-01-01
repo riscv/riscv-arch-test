@@ -193,9 +193,8 @@ def randomize_registers(
                     random_elements=VLEN_MAX // preset_params.sew,
                 )
         elif new_params.rs1val is None:
-            xlen = test_data.config.xlen or 32
             elements = generator(1, preset_params.sew, "rs1", instruction, new_params, test_data) if generator else None
-            new_params.rs1val = elements[0] if elements else random_int(xlen)
+            new_params.rs1val = elements[0] if elements else random_int(test_data.config.xlen or 32)
     if "rd" in registers:
         new_params.rd = randomize_register(
             "rd", test_data, instr_type_config, lmul, preset_params.sew, info, new_params.rd

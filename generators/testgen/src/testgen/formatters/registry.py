@@ -57,7 +57,8 @@ class VectorTypeConfig:
         segmented_regs: Set of registers that are segmented for segmented load-store
         maskable: Whether the instruction admits the optional v0.t operand
         random_element_generator: Generates a source register's random elements where uniformly random ones would break
-            the test (unordered operations) or make its result uninformative (compares, clips and converts)
+            the test (unordered operations) or make its result uninformative (see vector_data.py). Also called for rs1
+            and fs1, with a count of 1
         egs: Element group size (used in vector crypto instructions)
         index_register: Register used to store index variables (e.g. vs1 for vrgatherei16)
         vlmax_regs: Source registers loaded at VLMAX in every suite, so their data labels hold a whole register group

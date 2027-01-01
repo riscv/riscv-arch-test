@@ -14,11 +14,14 @@ from testgen.data.random import random_int, random_range
 from testgen.data.state import TestData
 from testgen.formatters.registry import InstructionTypeConfig, VectorTypeConfig, add_instruction_formatter
 from testgen.formatters.types.vvsr_type import format_vvsr_like_type
+from testgen.instructions.vector_data import fp_ordered_sum_elements
 
 fvvsr_config = InstructionTypeConfig(
     instruction_class=["vector_fp"],
     required_params={"vd", "vs1", "vs2"},
-    vector_data=VectorTypeConfig(scalar_regs={"vd", "vs1"}, require_zero_vstart=True),
+    vector_data=VectorTypeConfig(
+        scalar_regs={"vd", "vs1"}, random_element_generator=fp_ordered_sum_elements, require_zero_vstart=True
+    ),
 )
 fwvwsr_config = InstructionTypeConfig(
     instruction_class=["vector_fp"],
@@ -27,6 +30,7 @@ fwvwsr_config = InstructionTypeConfig(
         overlap_constraints={("vs2", "vs1")},
         scalar_regs={"vd", "vs1"},
         widened_regs={"vd", "vs1"},
+        random_element_generator=fp_ordered_sum_elements,
         require_zero_vstart=True,
     ),
 )

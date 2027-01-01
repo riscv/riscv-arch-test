@@ -4,7 +4,7 @@
 # Random source elements for vector instruction types where uniformly random bits make most results uninformative
 # (always "not equal", always saturated, always zero, or the same whatever one operand is). Each *_elements function
 # is a random_element_generator. Operands are generated in the order rs1 or fs1, vd, vs1, vs2, so vs2 is fitted to the
-# others, which can be edge values.
+# others, which can be edge values. Where the test sets vs2 itself, the others are not fitted to it.
 #
 # SPDX-License-Identifier: Apache-2.0
 ##################################
@@ -18,7 +18,6 @@ from testgen.data.random import random_int
 from testgen.data.shaped import FP_FORMATS, exponent_range, fp_to_int_source, mask
 from testgen.data.state import TestData
 from testgen.instructions.scalar_data import (
-    divide_sources,
     fp_narrowing_source,
     fp_sqrt_source,
     int_to_fp_source,
@@ -189,6 +188,22 @@ def _fitted_fp(fmt: str, exponent: int, max_distance: int) -> int:
     return random_fp(fmt, max(emin, min(emax, exponent)))
 
 
+def fp_ordered_sum_elements(
+    count: int, eew: int, register: str, instruction: str, params: InstructionParams, test_data: TestData
+) -> list[int] | None:
+    """Random elements for an ordered FP sum, all with exponents close enough to that of the start value to overlap."""
+    if "redosum" not in instruction or params.sew is None:
+        return None
+    fmt = FP_FORMAT_OF_EEW[eew]
+    if register == "vs1":  # The start value's exponent is in range for vs2, which is narrower in vfwredosum
+        return [random_fp(fmt, random.randint(*exponent_range(FP_FORMAT_OF_EEW[params.sew]))) for _ in range(count)]
+    if register != "vs2" or params.vs1_val_pointer is None:
+        return None
+    start, start_eew = test_data.vector_labels[params.vs1_val_pointer]
+    exponent = _exponent(start[0], FP_FORMAT_OF_EEW[start_eew])
+    return [_fitted_fp(fmt, exponent, FP_FORMATS[fmt][1] + 4) for _ in range(count)]
+
+
 def fp_fma_elements(
     count: int, eew: int, register: str, instruction: str, params: InstructionParams, test_data: TestData
 ) -> list[int] | None:
@@ -228,17 +243,17 @@ def divide_elements(
     count: int, eew: int, register: str, instruction: str, params: InstructionParams, test_data: TestData
 ) -> list[int] | None:
     """
-    Random elements for a divide or remainder. Divisors have log-distributed magnitudes, and dividends are at most one
-    bit narrower than the divisor, so quotients of every length occur.
+    Random elements for a divide or remainder. Divisors have a uniformly random width, and dividends are at most one bit
+    narrower than the divisor, so quotients of every length occur.
     """
     if not instruction.startswith(("vdiv", "vrem")) or register == "vd":
         return None
     signed = "u." not in instruction
-    if register == "rs1":
-        width = min(eew, test_data.xlen)
-        return [random_upper(divide_sources(width, signed=signed)[1], width, test_data.xlen)]
-    if register == "vs1":
-        return [divide_sources(eew, signed=signed)[1] for _ in range(count)]
+    if register != "vs2":
+        width = min(eew, test_data.xlen) if register == "rs1" else eew
+        values = [value_of_width(random.randint(1, width - 1 if signed else width)) for _ in range(count)]
+        values = [-value if signed and random.random() < 0.5 else value for value in values]
+        return [random_upper(value, width, test_data.xlen if register == "rs1" else eew) for value in values]
     divisors = _other_operand(count, params, test_data)
     if divisors is None:
         return None

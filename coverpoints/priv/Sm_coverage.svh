@@ -562,7 +562,7 @@ covergroup Sm_mcsr_cg with function sample(ins_t ins);
     // Keep the lists below in sync with the masks in Sm.py.
     cp_mcsrwalk_masked :        cross priv_mode_m, mcsrname_masked, csrop, walking_ones {
         ignore_bins mstatus_not_walked = binsof(mcsrname_masked.mstatus) &&
-            binsof(walking_ones) intersect {0, 2, 4, 6, [25:30], [32:37], 40, [43:62]};
+            binsof(walking_ones) intersect {0, 2, 4, 6, [24:30], [32:37], 40, [43:62]};
         `ifdef SM1P12P0_OR_LATER_SUPPORTED
             ignore_bins menvcfg_not_walked = binsof(mcsrname_masked.menvcfg) &&
                 binsof(walking_ones) intersect {1, [8:31], [34:58]};
@@ -585,17 +585,21 @@ covergroup Sm_mcsr_cg with function sample(ins_t ins);
         `endif
     }
     `ifdef SSDBLTRP_SUPPORTED
-        // mstatus.SDT is read-only zero while menvcfg.DTE = 0 (the walks, after boot) and writable with DTE = 1
+        // mstatus.SDT is writable while menvcfg.DTE = 1
         mstatus_sdt_write : coverpoint ins.current.insn {
             wildcard bins csrs_sdt = {CSRS} iff (ins.current.insn[31:20] == CSR_MSTATUS && ins.current.rs1_val[24]);
             wildcard bins csrc_sdt = {CSRC} iff (ins.current.insn[31:20] == CSR_MSTATUS && ins.current.rs1_val[24]);
         }
         `ifdef UDB_MXLEN_32
-            old_menvcfg_dte : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MENVCFGH, "dte")[0];
+            old_menvcfg_dte_one : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MENVCFGH, "dte")[0] {
+                bins one = {1};
+            }
         `else
-            old_menvcfg_dte : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MENVCFG, "dte")[0];
+            old_menvcfg_dte_one : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MENVCFG, "dte")[0] {
+                bins one = {1};
+            }
         `endif
-        cp_mstatus_sdt_dte :    cross priv_mode_m, mstatus_sdt_write, old_menvcfg_dte;
+        cp_mstatus_sdt_dte :    cross priv_mode_m, mstatus_sdt_write, old_menvcfg_dte_one;
     `endif
     cp_mtval_zero:              cross priv_mode_m, csrrw, mtval, mtval_zero;
     cp_mepc_vaddr_pc:           cross priv_mode_m, csrrw, mepc, xaddr_pc;

@@ -65,6 +65,7 @@ normative_rule_definitions:
   - name: menvcfg_dte_op
     coverpoint:
       [
-        "Sm_mcsr_cg/cp_mstatus_sdt_dte",
+        "S_scsr_cg/cp_scsrwalk/sstatus (sstatus.SDT with menvcfg.DTE = 0)",
+        "Sm_mcsr_cg/cp_mstatus_sdt_dte (mstatus.SDT with menvcfg.DTE = 1)",
         "TODO: covered by the Ssdbltrp suite (not yet written): traps into S-mode and SRET with menvcfg.DTE = 0 and 1",
       ]

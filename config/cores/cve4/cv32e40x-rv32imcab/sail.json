@@ -337,9 +337,10 @@
     "hartid": 0,
     "cache_block_size_exp": 6,
     "reservation": {
-      // A_EXT=A; reservation set managed externally by memory subsystem.
-      "reservation_set_size_exp": 3,
-      "require_exact_reservation_addr": true,
+      // mm_ram.sv compares word addresses for SC and store invalidation. LR.W and SC.W
+      // are word-aligned, but a byte or halfword store anywhere in the word invalidates it.
+      "reservation_set_size_exp": 2,
+      "require_exact_reservation_addr": false,
       "invalidate_on_same_hart_store": true,
       // Whether xRET clears any outstanding LR reservation.
       "invalidate_on_xret": false

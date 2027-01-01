@@ -125,6 +125,7 @@
     "vmidlen": 14,
     "pmp": {
       "grain": 1,
+      // Use the manual's limit. The RTL also decodes pmpaddr16..63 as read-only zero.
       "count": 16,
       "usable_count": 8,
       "tor_supported": true,
@@ -244,6 +245,9 @@
     "cache_block_size_exp": 4,
     "reservation": {
       "reservation_set_size_exp": 3,
+      // SC requires the LR address, but HPDcache invalidates on any store to the same
+      // eight-byte block. Sail 0.17.1 uses one comparison for both, so a store at a
+      // different address in that block can leave the reservation valid in Sail.
       "require_exact_reservation_addr": true,
       "invalidate_on_same_hart_store": true,
       "invalidate_on_xret": false

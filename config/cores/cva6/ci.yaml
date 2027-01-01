@@ -14,6 +14,8 @@ exclude_configs:
 
 exclude_extensions:
   # CBOs are permission-checked as stores: https://github.com/openhwfoundation/cva6/issues/3431
+  # On CV32A6 the S-mode and U-mode Sv_Zicbom_sv32 tests both overflow the trap
+  # signature because the core takes more traps than Sail predicts.
   - Sv_Zicbom_sv32
   - Sv_Zicbom_sv39
   - PMP_Zicbo_cbom_wr_02

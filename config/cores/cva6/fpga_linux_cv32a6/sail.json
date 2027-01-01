@@ -111,6 +111,7 @@
       "samo_guest_page_fault": false,
       "fetch_guest_page_fault": false,
       "software_breakpoint": true,
+      // Sail requires this xtval setting for Sstvala even though CV32A6 has no triggers.
       "hardware_breakpoint": true,
       "load_address_misaligned": true,
       "load_access_fault": true,
@@ -384,6 +385,9 @@
     "cache_block_size_exp": 4,
     "reservation": {
       "reservation_set_size_exp": 3,
+      // SC requires the LR address, but HPDcache invalidates on any store to the same
+      // eight-byte block. Sail 0.17.1 uses one comparison for both, so a store at a
+      // different address in that block can leave the reservation valid in Sail.
       "require_exact_reservation_addr": true,
       "invalidate_on_same_hart_store": true,
       // Whether xRET clears any outstanding LR reservation.

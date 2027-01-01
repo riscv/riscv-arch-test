@@ -300,8 +300,9 @@
           "writable": true,
           "read_idempotent": false,
           "write_idempotent": false,
-          // XiangShan: a misaligned or vector access to MMIO takes an access fault
-          // (mem/pipeline/LoadUnit.scala, StoreUnit.scala).
+          // XiangShan faults on misaligned scalar accesses and all vector accesses to MMIO
+          // (mem/pipeline/LoadUnit.scala, StoreUnit.scala). These Sail settings cover only
+          // misaligned accesses, so an aligned vector access can still succeed in Sail.
           "misaligned_exceptions": {
             "load_store": {
               "Some": "AccessFault"

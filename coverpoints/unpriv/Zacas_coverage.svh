@@ -24,8 +24,13 @@ covergroup Zacas_amocas_w_cg with function sample(ins_t ins);
         ignore_bins x0 = {x0};
     }
 
-    cmp_rd_rs1_val_eq : coverpoint (ins.current.rd_val == ins.current.rd_val_pre) iff (ins.trap == 0) {
-        // Compare rd current to rd previous value (which is the same as rs1 value for the current instruction)
+    // RV32 AMOCAS.D and RV64 AMOCAS.Q return the memory operand in a register pair.
+    cmp_rd_rs1_val_eq : coverpoint (
+        (ins.current.insn ==? AMOCAS_W) ? (ins.current.rd_val[31:0] == ins.current.rd_val_pre[31:0]) :
+        (XLEN == 64 && (ins.current.insn ==? AMOCAS_D)) ? (ins.current.rd_val == ins.current.rd_val_pre) :
+        ({ins.current.rd_upper_pair_val, ins.current.rd_val} ==
+         {ins.current.rd_upper_pair_val_pre, ins.current.rd_val_pre})
+    ) iff (ins.trap == 0 && ins.get_gpr_reg(ins.current.rd) != x0) {
     }
 
     cmp_rd_rs1_val_hw : coverpoint (ins.current.rd_val[15:0] == ins.current.rd_val_pre[15:0]) iff (ins.trap == 0) {
@@ -137,8 +142,13 @@ covergroup Zacas_amocas_d_cg with function sample(ins_t ins);
         bins reg_pair[] = {[$:$]} with (item % 2 == 0);
     }
 
-    cmp_rd_rs1_val_eq : coverpoint (ins.current.rd_val == ins.current.rd_val_pre) iff (ins.trap == 0) {
-        // Compare rd current to rd previous value (which is the same as rs1 value for the current instruction)
+    // RV32 AMOCAS.D and RV64 AMOCAS.Q return the memory operand in a register pair.
+    cmp_rd_rs1_val_eq : coverpoint (
+        (ins.current.insn ==? AMOCAS_W) ? (ins.current.rd_val[31:0] == ins.current.rd_val_pre[31:0]) :
+        (XLEN == 64 && (ins.current.insn ==? AMOCAS_D)) ? (ins.current.rd_val == ins.current.rd_val_pre) :
+        ({ins.current.rd_upper_pair_val, ins.current.rd_val} ==
+         {ins.current.rd_upper_pair_val_pre, ins.current.rd_val_pre})
+    ) iff (ins.trap == 0 && ins.get_gpr_reg(ins.current.rd) != x0) {
     }
 
     cmp_rd_rs1_val_hw : coverpoint (ins.current.rd_val[15:0] == ins.current.rd_val_pre[15:0]) iff (ins.trap == 0) {
@@ -238,8 +248,13 @@ covergroup Zacas_amocas_d_cg with function sample(ins_t ins);
         ignore_bins x0 = {x0};
     }
 
-    cmp_rd_rs1_val_eq : coverpoint (ins.current.rd_val == ins.current.rd_val_pre) iff (ins.trap == 0) {
-        // Compare rd current to rd previous value (which is the same as rs1 value for the current instruction)
+    // RV32 AMOCAS.D and RV64 AMOCAS.Q return the memory operand in a register pair.
+    cmp_rd_rs1_val_eq : coverpoint (
+        (ins.current.insn ==? AMOCAS_W) ? (ins.current.rd_val[31:0] == ins.current.rd_val_pre[31:0]) :
+        (XLEN == 64 && (ins.current.insn ==? AMOCAS_D)) ? (ins.current.rd_val == ins.current.rd_val_pre) :
+        ({ins.current.rd_upper_pair_val, ins.current.rd_val} ==
+         {ins.current.rd_upper_pair_val_pre, ins.current.rd_val_pre})
+    ) iff (ins.trap == 0 && ins.get_gpr_reg(ins.current.rd) != x0) {
     }
 
     cmp_rd_rs1_val_hw : coverpoint (ins.current.rd_val[15:0] == ins.current.rd_val_pre[15:0]) iff (ins.trap == 0) {
@@ -348,8 +363,13 @@ covergroup Zacas_amocas_q_cg with function sample(ins_t ins);
         bins reg_pair[] = {[$:$]} with (item % 2 == 0);
     }
 
-    cmp_rd_rs1_val_eq : coverpoint (ins.current.rd_val == ins.current.rd_val_pre) iff (ins.trap == 0) {
-        // Compare rd current to rd previous value (which is the same as rs1 value for the current instruction)
+    // RV32 AMOCAS.D and RV64 AMOCAS.Q return the memory operand in a register pair.
+    cmp_rd_rs1_val_eq : coverpoint (
+        (ins.current.insn ==? AMOCAS_W) ? (ins.current.rd_val[31:0] == ins.current.rd_val_pre[31:0]) :
+        (XLEN == 64 && (ins.current.insn ==? AMOCAS_D)) ? (ins.current.rd_val == ins.current.rd_val_pre) :
+        ({ins.current.rd_upper_pair_val, ins.current.rd_val} ==
+         {ins.current.rd_upper_pair_val_pre, ins.current.rd_val_pre})
+    ) iff (ins.trap == 0 && ins.get_gpr_reg(ins.current.rd) != x0) {
     }
 
     cmp_rd_rs1_val_hw : coverpoint (ins.current.rd_val[15:0] == ins.current.rd_val_pre[15:0]) iff (ins.trap == 0) {

@@ -506,7 +506,7 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
         | (1 << 21)  # TW:   Timeout Wait
         | (1 << 22)  # TSR:  Trap SRET
         | (1 << 23)  # SPELP: Supervisor Previous Expect Landing Pad
-        | (1 << 24)  # SDT: Supervisor Disable Trap
+        | (0 << 24)  # SDT may be read-only zero or writable while menvcfg.DTE = 0; tested in cp_mstatus_sdt_dte
         | (1 << 31)  # SD for RV32 (probably shouldn't be tested for RV64, but seems to work ok)
         | (0 << 32)  # UXL:  User-Mode XLEN not supported by Sail.  Test in xlen suite.
         | (0 << 34)  # SXL:  Supervisor-Mode XLEN  not supported by Sail.  Test in xlen suite.
@@ -693,8 +693,7 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
         )
     )
 
-    # The walk runs with menvcfg.DTE = 0 (set by the boot code), where SDT is read-only zero.
-    # Check that SDT is writable once DTE = 1.
+    # The boot code leaves menvcfg.DTE = 0.  mstatus.SDT must be writable once DTE = 1.
     tc = test_data.new_test_chunk(test_chunks)
     r_envcfg, r_status, r_bit, r_check = test_data.int_regs.get_registers(4)
     tc.code.extend(

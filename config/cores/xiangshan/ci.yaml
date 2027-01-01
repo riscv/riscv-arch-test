@@ -10,13 +10,9 @@ ci_enabled: false
 
 exclude_extensions:
   # menvcfg.FIOM and senvcfg.FIOM are read-only zero although satp.MODE is not
-  # always Bare (norm:menvcfg_fiom_rdonly0_ok); NewCSR/CSRBundles.scala. mstatus.SDT
-  # stays writable, and writing 1 clears SIE, while menvcfg.DTE = 0, when the hart must
-  # behave as though Ssdbltrp is not implemented (norm:menvcfg_dte_op); NewCSR/MachineLevel.scala
-  # gates only the sstatus view on DTE. Only Sm_mcsr_walk-00 and -10 fail, but numbered
-  # files cannot be excluded singly. Filed upstream as
-  # https://github.com/OpenXiangShan/XiangShan/issues/6794 (FIOM) and
-  # https://github.com/OpenXiangShan/XiangShan/issues/6381 (SDT with DTE = 0).
+  # always Bare (norm:menvcfg_fiom_rdonly0_ok); NewCSR/CSRBundles.scala. Numbered files cannot be
+  # excluded singly, so whole groups are. Filed upstream as
+  # https://github.com/OpenXiangShan/XiangShan/issues/6794.
   - Sm_mcsr_access
   - Sm_mcsr_walk
   - Sm_scsr

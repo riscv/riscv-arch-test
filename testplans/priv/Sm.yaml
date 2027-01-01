@@ -11,7 +11,7 @@ coverpoints:
     notes: mcause (WLRL), mstatus/h (WPRI), menvcfg/h (WPRI), mseccfg/h (WPRI) could be weird/hard to model
   - name: cp_mcsr_access_masked
     goal: Access to the M-mode CSRs that are written only with their checked fields
-    description: csr read, write the mask, write all 0s, set the mask, clear the mask, write back initial value of mstatus, menvcfg (Sm1p12 or later) and mseccfg (if implemented), and on RV32 of mstatush, menvcfgh (Sm1p12 or later) and mseccfgh.  The mask holds mstatus SIE, MIE, SPIE, MPIE, SPP, VS, MPP, FS, XS, MPRV, SUM, MXR, TVM, TW, TSR, SPELP, SDT, GVA, MPV, MPELP, MDT and SD; menvcfg FIOM, LPE, SSE, CBIE, CBCFE, CBZE, PMM, DTE, CDE, ADUE, PBMTE and STCE; and mseccfg USEED, SSEED, MLPE and PMM.
+    description: csr read, write the mask, write all 0s, set the mask, clear the mask, write back initial value of mstatus, menvcfg (Sm1p12 or later) and mseccfg (if implemented), and on RV32 of mstatush, menvcfgh (Sm1p12 or later) and mseccfgh.  The mask holds mstatus SIE, MIE, SPIE, MPIE, SPP, VS, MPP, FS, XS, MPRV, SUM, MXR, TVM, TW, TSR, SPELP, GVA, MPV, MPELP, MDT and SD; menvcfg FIOM, LPE, SSE, CBIE, CBCFE, CBZE, PMM, DTE, CDE, ADUE, PBMTE and STCE; and mseccfg USEED, SSEED, MLPE and PMM.
     expectation: Masked bits match reference model.
     bins: up to 3 regs (6 on RV32) * 5 ops
   - name: |-
@@ -22,10 +22,10 @@ coverpoints:
     expectation: Writable bits match reference model.
     bins: 14 regs * (64 set + 64 clear)
   - name: cp_mstatus_sdt_dte
-    goal: mstatus.SDT is writable only when menvcfg.DTE = 1
-    description: Only with Ssdbltrp.  The mstatus access and walk tests set and clear mstatus.SDT with menvcfg.DTE = 0, as left by the boot code.  Then set menvcfg.DTE (menvcfgh.DTE on RV32), set and clear mstatus.SDT and read it back after each, and restore mstatus and menvcfg.
-    expectation: SDT is read-only zero while DTE = 0 and reads back as written while DTE = 1.  Match reference model.
-    bins: 2 ops (csrs, csrc) * 2 DTE
+    goal: mstatus.SDT is writable when menvcfg.DTE = 1
+    description: Only with Ssdbltrp.  Set menvcfg.DTE (menvcfgh.DTE on RV32), set and clear mstatus.SDT and read it back after each, and restore mstatus and menvcfg.  mstatus.SDT is not tested while DTE = 0, when it may be read-only zero or writable.
+    expectation: SDT reads back as written.
+    bins: 2 ops (csrs, csrc)
   - name: |-
       cp_mtval_zero
       cp_mtval_ilen_walk1

@@ -23,7 +23,7 @@ These rules apply when your user is not a maintainer of this repository. [CONTRI
 ## Repository
 
 - This repository implements ACT4. It generates RISC-V architectural certification tests and builds self-checking ELFs with expected signatures from a reference model.
-- Python is a `uv` workspace with three packages: `framework/` provides `act`, `generators/testgen/` provides `testgen`, and `generators/coverage/` provides `covergroupgen`.
+- Python is a `uv` workspace with five packages: `framework/` provides `act`, `generators/testgen/` provides `testgen`, `generators/coverage/` provides `covergroupgen`, `generators/ctp/` provides `ctpgen`, and `extdebug/` provides `extdebug`, which runs the External Debug tests.
 - Files under `tests/` and generated parts of `coverpoints/` can be generated but checked in. Do not edit generated files directly. Change `testplans/`, generators, or templates, run `make tests`, and commit the tracked generated results.
 - `work/` contains build output. `make clean` removes most artifacts but preserves `extensions.txt` files.
 - Configurations are under `config/`. A directory with `run_cmd.txt` creates Make run targets for its directory name and each ancestor name, such as `make spike-rv64-max`, `make spike`, and `make cores`.

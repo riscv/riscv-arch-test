@@ -356,11 +356,10 @@
       // example a 4-byte access to address 0x2 will use two 2-byte operations.
       "byte_by_byte": false
     },
-    // Address to write DTB to (if provided). This must be in a suitable memory
-    // region (see `memory.regions`).
+    // Place the optional DTB in the last 64 KiB of the 8 MiB DTIM.
     "dtb_address": {
       "len": 64,
-      "value": "0x1000"
+      "value": "0x807F0000"
     },
     // The locations and sizes of memory regions and their PMAs.  These regions
     // are required to be aligned to 4K (page) boundaries.  To specify

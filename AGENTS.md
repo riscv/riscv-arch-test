@@ -95,6 +95,7 @@ These rules apply when your user is not a maintainer of this repository. [CONTRI
 - Use `make regression` for broad framework or configuration changes when the required simulators are available.
 - After generator or testplan changes, run `make tests` and inspect the tracked generated diff.
 - Check that changed documentation builds.
+- Before opening or updating a PR, run the ACTBot review ([docs/ACTBot.md](docs/ACTBot.md), or `/actbot` in Claude Code) and address its findings.
 
 ## Debugging
 

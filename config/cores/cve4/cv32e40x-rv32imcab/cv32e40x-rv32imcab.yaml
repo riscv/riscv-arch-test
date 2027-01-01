@@ -76,7 +76,7 @@ params:
   MTVAL_WIDTH: 0 # mtval is read-only zero
 
   # Misaligned load/store (non-atomic -- hardware handled)
-  MISALIGNED_LDST: true # VERIFIED -- regular misaligned loads/stores handled in hardware (main memory)
+  MISALIGNED_LDST: true # VERIFIED -- regular misaligned loads/stores handled in hardware, at every address with PMA_NUM_REGIONS=0
   MISALIGNED_LDST_EXCEPTION_PRIORITY: low # VERIFIED -- no misaligned exception for regular loads/stores
   MISALIGNED_MAX_ATOMICITY_GRANULE_SIZE: 0 # VERIFIED -- two separate bus transactions, no atomicity guarantee
   MISALIGNED_SPLIT_STRATEGY: custom # VERIFIED -- lowest address first

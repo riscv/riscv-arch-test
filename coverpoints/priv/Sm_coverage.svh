@@ -656,6 +656,10 @@ covergroup Sm_mcsr_cg with function sample(ins_t ins);
         `endif
     `endif
 
+    sw: coverpoint ins.current.insn {
+        wildcard bins sw = {SW};
+    }
+
     `ifdef SM1P13P0_OR_LATER_SUPPORTED
         misa_b_bit: coverpoint ins.current.rs1_val[1] {}
         misa_v_bit: coverpoint ins.current.rs1_val[21] {}
@@ -691,9 +695,6 @@ covergroup Sm_mcsr_cg with function sample(ins_t ins);
         }
     `endif
 
-    sw: coverpoint ins.current.insn {
-        wildcard bins sw = {SW};
-    }
     `ifdef UDB_MXLEN_64
         sd: coverpoint ins.current.insn {
             wildcard bins sd = {SD};
@@ -706,6 +707,16 @@ covergroup Sm_mcsr_cg with function sample(ins_t ins);
     `ifdef UDB_MXLEN_32
         cp_mcycleh_wraparound:   cross priv_mode_m, csrrw_allones, mcycleh;
         cp_minstreth_wraparound: cross priv_mode_m, csrrw_allones, minstreth;
+
+        // A write to either half of minstret suppresses the increment of the whole 64-bit counter
+        csrrw_allones_prev: coverpoint ins.prev.insn {
+            wildcard bins csrrw = {CSRRW} iff (ins.prev.rs1_val == '1);
+        }
+        minstret_half_pair: coverpoint {ins.prev.insn[31:20], ins.current.insn[31:20]} {
+            bins minstret_minstreth = {{CSR_MINSTRET, CSR_MINSTRETH}};
+            bins minstret_minstret  = {{CSR_MINSTRET, CSR_MINSTRET}};
+        }
+        cp_minstret_half_write: cross priv_mode_m, csrrw, csrrw_allones_prev, minstret_half_pair;
     `endif
 
     `ifdef RVMODEL_MTIME_ADDRESS

@@ -27,7 +27,9 @@
     // If Sscofpmf is supported, the `mhpmevent` CSRs are always 64
     // bits; this value then defines the number, upto 56, of the lowest
     // bits of the CSRs that are used as the event selector.
-    "hpmevent_width_bits": 32,
+    // CV32E40X stores bits 15:0 of mhpmevent3; the rest are read-only zero.
+    //   https://github.com/openhwfoundation/cv32e40x/blob/d952cd63bc1b4eb58cd893c28ef8283c781e345e/rtl/cv32e40x_cs_registers.sv#L1908-L1915
+    "hpmevent_width_bits": 16,
     "mcountinhibit": {
       // Whether the `mcountinhibit` CSR is implemented.
       "supported": true,

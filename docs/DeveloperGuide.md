@@ -129,6 +129,7 @@ The following top-level keys are recognized. No other keys are permitted
 | `REQUIRED_EXTENSIONS`  | list of strings or lists of strings | **Yes**  | Extensions required by this test. A nested list indicates at least one of the extensions in the sublist must be present. |
 | `FORBIDDEN_EXTENSIONS` | list of strings                     | No       | Extensions that the DUT must NOT implement for the test to be selected.                                                  |
 | `MARCH`                | string                              | **Yes**  | The `-march` string passed to the compiler, such as `rv32i_zba` or `rv64ifd_zfh`.                                        |
+| `NEEDS_SIGNATURE`      | boolean                             | No       | Whether expected results are generated with the Sail model. Defaults to `true`.                                          |
 | `MIN_HARTS`            | positive integer                    | No       | Minimum number of harts required by the test. Defaults to `1`.                                                           |
 | `params`               | mapping                             | No       | Parameter constraints that must match the DUT's UDB configuration for the test to be selected.                           |
 
@@ -187,6 +188,34 @@ MARCH: rv${XLEN}i_zicsr
 
 The framework substitutes the actual XLEN value (32 or 64) at compile time
 based on the DUT configuration.
+
+#### `NEEDS_SIGNATURE`
+
+An optional boolean that controls whether the Sail reference model generates
+expected results for the test. Defaults to `true` when omitted.
+
+```yaml
+NEEDS_SIGNATURE: false
+```
+
+Set this to `false` only for self-checking tests that don't compare against a
+Sail signature, such as memory-model litmus tests, where several outcomes are
+legal. Most tests should keep the default, because comparing with Sail's
+signature checks every recorded result without the author having to supply
+expected values.
+
+When set to `false`, the framework skips generating `.sig` and `.results`
+files with Sail and compiles the test directly to the final `.elf` with
+`RVTEST_NOSIG`. Because no signature region is allocated:
+
+- **Cannot use `RVTEST_SIGUPD` macros:** Writing signature entries without a
+  signature region fails at runtime with `"Trap signature overflow"`.
+- **Cannot take traps through the standard trap handler:** The standard trap
+  handler writes trap records into the signature region and fails with
+  `"Trap signature overflow"`, so fault-handling tests are not a good fit.
+- **Must check their own results:** The test must determine pass or fail on
+  its own (for example, in a C test, `main` returns `0` to pass and nonzero to
+  fail).
 
 #### `MIN_HARTS`
 

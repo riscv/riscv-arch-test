@@ -32,6 +32,71 @@
 #define VMEM vmem_bgn_off
 
 
+// On a DUT whose RAM is above the Sv39 or Sv48 virtual address range, rvmodel_macros.h defines
+// RVMODEL_VA_OFFSET, a multiple of 2^39, as the RAM base address with bits 38:0 cleared. An image
+// address then has two views that differ only above bit 38: the physical address, in Bare, and its
+// low 39 bits, in every translation mode.
+#ifdef RVMODEL_VA_OFFSET
+  // Replace bits 63:39 of an image address with those of _VIEW, whose low 39 bits are zero.
+  .macro RVTEST_SET_VIEW _R, _VIEW
+    slli \_R, \_R, 25
+    srli \_R, \_R, 25
+    or   \_R, \_R, \_VIEW
+  .endm
+
+  // _R = bits 63:39 of image addresses under the translation mode in _ATP (satp, vsatp or hgatp).
+  .macro RVTEST_ATP_VIEW _R, _T, _ATP
+    csrr  \_T, \_ATP
+    srli  \_T, \_T, 60
+    LI_FIXED_LEN(\_R, RVMODEL_VA_OFFSET)
+    beqz  \_T, .Latp_view_\@
+    li    \_R, 0
+  .Latp_view_\@:
+  .endm
+
+  // The linked address is the physical address. LA is PC-relative, so it gives the current view.
+  .macro RVTEST_LOAD_PA _R, _LABEL
+    .pushsection .data, 1
+    .p2align 3
+    .Lrvtest_pa_\@: .dword \_LABEL
+    .popsection
+    LA(\_R, .Lrvtest_pa_\@)
+    ld \_R, 0(\_R)
+  .endm
+
+  #define RVTEST_PA(reg, label) RVTEST_LOAD_PA reg, #label
+  #define RVTEST_VA(reg, label) LA(reg, label); RVTEST_SET_VIEW reg, x0
+
+  // hgatp must already hold the mode that the guest will use.
+  .macro RVTEST_LOAD_GPA _R, _T, _LABEL
+    csrr  \_T, hgatp
+    srli  \_T, \_T, 60
+    beqz  \_T, .Lgpa_bare_\@
+    RVTEST_VA(\_R, \_LABEL)
+    j     .Lgpa_done_\@
+  .Lgpa_bare_\@:
+    RVTEST_PA(\_R, \_LABEL)
+  .Lgpa_done_\@:
+  .endm
+  #define RVTEST_GPA(reg, tmp, label) RVTEST_LOAD_GPA reg, tmp, #label
+
+  // The next fetch is in the other view, so M-mode writes satp and moves the return address,
+  // x2, x3 and the S-mode trap state through T-SBI. Clobbers a0 and a1.
+  #define RVTEST_SATP_WRITE(reg) mv a1, reg; RVTEST_TSBI_CSR_ACCESS TSBI_CSR_WRITE(CSR_SATP)
+#else
+  // Load the physical address of a label in the test image, for a PTE, satp or hgatp.
+  #define RVTEST_PA(reg, label) LA(reg, label)
+
+  // Load the virtual address of a label in the test image.
+  #define RVTEST_VA(reg, label) LA(reg, label)
+
+  // Load the guest physical address of a label in the test image, for a VS-stage PTE or vsatp.
+  #define RVTEST_GPA(reg, tmp, label) LA(reg, label)
+
+  // Write satp to turn address translation on or off, or to change its mode.
+  #define RVTEST_SATP_WRITE(reg) csrw satp, reg
+#endif
+
 //****NOTE: label `rvtest_Sroot_pg_tbl` must be declared after RVTEST_DATA_END
 //          in the test aligned at 4kiB (use .p2align 12)
 #define PTE_SETUP_COMMON(_PAR, _PR, _TR0, _TR1, _VAR, level)      ;\
@@ -59,7 +124,7 @@
     LI(  t0, VA)                                                ;\
     srli t0, t0, PAGE_OFFSET_SHIFT                              ;\
     slli t0, t0, PAGE_OFFSET_SHIFT                              ;\
-    LA(  t1, PA_LBL)                                            ;\
+    RVTEST_PA(t1, PA_LBL)                                       ;\
     slli t1, t1, __riscv_xlen-PAGE_OFFSET_SHIFT                 ;\
     srli t1, t1, __riscv_xlen-PAGE_OFFSET_SHIFT                 ;\
     or   t0, t0, t1                                             ;\
@@ -145,13 +210,13 @@
     add _TR1, _TR1, _TR0                                        ;\
     SREG _PAR, 0(_TR1)                                          ;
 
-// The PTE_SETUP_SV* and SUPERPAGE_PTE_SETUP_SV* macros load PA_LBL with LA. Their _FIXED variants load PA with
+// The PTE_SETUP_SV* and SUPERPAGE_PTE_SETUP_SV* macros load PA_LBL with RVTEST_PA. Their _FIXED variants load PA with
 // LI_FIXED_LEN, for an RVMODEL_* address that LA cannot reach and whose code size must not depend on the DUT.
 #define _PTE_SETUP_SV32(LOAD, PA, PERMS, VA, level)             ;\
     LOAD(a0, PA)                                                ;\
     LI(a1, PERMS)                                               ;\
     PTE_SETUP_RV32(a0, a1, t0, t1, VA, level)                   ;
-#define PTE_SETUP_SV32(PA_LBL, PERMS, VA, level)       _PTE_SETUP_SV32(LA, PA_LBL, PERMS, VA, level)
+#define PTE_SETUP_SV32(PA_LBL, PERMS, VA, level)       _PTE_SETUP_SV32(RVTEST_PA, PA_LBL, PERMS, VA, level)
 #define PTE_SETUP_SV32_FIXED(PA, PERMS, VA, level)     _PTE_SETUP_SV32(LI_FIXED_LEN, PA, PERMS, VA, level)
 
 #define _SUPERPAGE_PTE_SETUP_SV32(LOAD, PA, PERMS, VA, level)   ;\
@@ -160,14 +225,14 @@
     slli a0, a0, 22                                             ;\
     LI(a1, PERMS)                                               ;\
     PTE_SETUP_RV32(a0, a1, t0, t1, VA, level)                   ;
-#define SUPERPAGE_PTE_SETUP_SV32(PA_LBL, PERMS, VA, level)   _SUPERPAGE_PTE_SETUP_SV32(LA, PA_LBL, PERMS, VA, level)
+#define SUPERPAGE_PTE_SETUP_SV32(PA_LBL, PERMS, VA, level)   _SUPERPAGE_PTE_SETUP_SV32(RVTEST_PA, PA_LBL, PERMS, VA, level)
 #define SUPERPAGE_PTE_SETUP_SV32_FIXED(PA, PERMS, VA, level) _SUPERPAGE_PTE_SETUP_SV32(LI_FIXED_LEN, PA, PERMS, VA, level)
 
 #define _PTE_SETUP_SV39(LOAD, PA, PERMS, VA, level)             ;\
     LOAD(a0, PA)                                                ;\
     LI(a1, PERMS)                                               ;\
     PTE_SETUP_RV64(a0, a1, t0, t1, VA, level, sv39)             ;
-#define PTE_SETUP_SV39(PA_LBL, PERMS, VA, level)       _PTE_SETUP_SV39(LA, PA_LBL, PERMS, VA, level)
+#define PTE_SETUP_SV39(PA_LBL, PERMS, VA, level)       _PTE_SETUP_SV39(RVTEST_PA, PA_LBL, PERMS, VA, level)
 #define PTE_SETUP_SV39_FIXED(PA, PERMS, VA, level)     _PTE_SETUP_SV39(LI_FIXED_LEN, PA, PERMS, VA, level)
 
 #define _SUPERPAGE_PTE_SETUP_SV39(LOAD, PA, PERMS, VA, level)   ;\
@@ -177,14 +242,14 @@
     slli a0, a0, PA_SHIFT                                       ;\
     LI(a1, PERMS)                                               ;\
     PTE_SETUP_RV64(a0, a1, t0, t1, VA, level, sv39)             ;
-#define SUPERPAGE_PTE_SETUP_SV39(PA_LBL, PERMS, VA, level)   _SUPERPAGE_PTE_SETUP_SV39(LA, PA_LBL, PERMS, VA, level)
+#define SUPERPAGE_PTE_SETUP_SV39(PA_LBL, PERMS, VA, level)   _SUPERPAGE_PTE_SETUP_SV39(RVTEST_PA, PA_LBL, PERMS, VA, level)
 #define SUPERPAGE_PTE_SETUP_SV39_FIXED(PA, PERMS, VA, level) _SUPERPAGE_PTE_SETUP_SV39(LI_FIXED_LEN, PA, PERMS, VA, level)
 
 #define _PTE_SETUP_SV48(LOAD, PA, PERMS, VA, level)             ;\
     LOAD(a0, PA)                                                ;\
     LI(a1, PERMS)                                               ;\
     PTE_SETUP_RV64(a0, a1, t0, t1, VA, level, sv48)             ;
-#define PTE_SETUP_SV48(PA_LBL, PERMS, VA, level)       _PTE_SETUP_SV48(LA, PA_LBL, PERMS, VA, level)
+#define PTE_SETUP_SV48(PA_LBL, PERMS, VA, level)       _PTE_SETUP_SV48(RVTEST_PA, PA_LBL, PERMS, VA, level)
 #define PTE_SETUP_SV48_FIXED(PA, PERMS, VA, level)     _PTE_SETUP_SV48(LI_FIXED_LEN, PA, PERMS, VA, level)
 
 #define _SUPERPAGE_PTE_SETUP_SV48(LOAD, PA, PERMS, VA, level)   ;\
@@ -194,14 +259,14 @@
     slli a0, a0, PA_SHIFT                                       ;\
     LI(a1, PERMS)                                               ;\
     PTE_SETUP_RV64(a0, a1, t0, t1, VA, level, sv48)             ;
-#define SUPERPAGE_PTE_SETUP_SV48(PA_LBL, PERMS, VA, level)   _SUPERPAGE_PTE_SETUP_SV48(LA, PA_LBL, PERMS, VA, level)
+#define SUPERPAGE_PTE_SETUP_SV48(PA_LBL, PERMS, VA, level)   _SUPERPAGE_PTE_SETUP_SV48(RVTEST_PA, PA_LBL, PERMS, VA, level)
 #define SUPERPAGE_PTE_SETUP_SV48_FIXED(PA, PERMS, VA, level) _SUPERPAGE_PTE_SETUP_SV48(LI_FIXED_LEN, PA, PERMS, VA, level)
 
 #define _PTE_SETUP_SV57(LOAD, PA, PERMS, VA, level)             ;\
     LOAD(a0, PA)                                                ;\
     LI(a1, PERMS)                                               ;\
     PTE_SETUP_RV64(a0, a1, t0, t1, VA, level, sv57)             ;
-#define PTE_SETUP_SV57(PA_LBL, PERMS, VA, level)       _PTE_SETUP_SV57(LA, PA_LBL, PERMS, VA, level)
+#define PTE_SETUP_SV57(PA_LBL, PERMS, VA, level)       _PTE_SETUP_SV57(RVTEST_PA, PA_LBL, PERMS, VA, level)
 #define PTE_SETUP_SV57_FIXED(PA, PERMS, VA, level)     _PTE_SETUP_SV57(LI_FIXED_LEN, PA, PERMS, VA, level)
 
 #define _SUPERPAGE_PTE_SETUP_SV57(LOAD, PA, PERMS, VA, level)   ;\
@@ -211,7 +276,7 @@
     slli a0, a0, PA_SHIFT                                       ;\
     LI(a1, PERMS)                                               ;\
     PTE_SETUP_RV64(a0, a1, t0, t1, VA, level, sv57)             ;
-#define SUPERPAGE_PTE_SETUP_SV57(PA_LBL, PERMS, VA, level)   _SUPERPAGE_PTE_SETUP_SV57(LA, PA_LBL, PERMS, VA, level)
+#define SUPERPAGE_PTE_SETUP_SV57(PA_LBL, PERMS, VA, level)   _SUPERPAGE_PTE_SETUP_SV57(RVTEST_PA, PA_LBL, PERMS, VA, level)
 #define SUPERPAGE_PTE_SETUP_SV57_FIXED(PA, PERMS, VA, level) _SUPERPAGE_PTE_SETUP_SV57(LI_FIXED_LEN, PA, PERMS, VA, level)
 
 #define PTE_PERMUPD_RV32(_PR, _TR0, _TR1, VA, level)            ;\
@@ -231,15 +296,12 @@
     or _TR0, _TR0, _PR                                          ;\
     SREG _TR0, 0(_TR1)                                          ;
 
-#define SATP_SETUP_SV32                                         ;\
-    LA(t6, rvtest_Sroot_pg_tbl)                                 ;\
+// Turn on translation in MODE (sv32, sv39, sv48 or sv57) with the framework root table.
+#define RVTEST_SATP(MODE)                                       ;\
+    RVTEST_PA(t6, rvtest_Sroot_pg_tbl)                          ;\
+    .if (MODE == sv32)                                          ;\
     LI(t5, SATP32_MODE)                                         ;\
-    srli t6, t6, 12                                             ;\
-    or t6, t6, t5                                               ;\
-    csrw satp, t6                                               ;
-
-#define SATP_SETUP_RV64(MODE)                                   ;\
-    LA(t6, rvtest_Sroot_pg_tbl)                                 ;\
+    .endif                                                      ;\
     .if (MODE == sv39)                                          ;\
     LI(t5, (SATP64_MODE) & (SATP_MODE_SV39 << 60))              ;\
     .endif                                                      ;\
@@ -251,4 +313,4 @@
     .endif                                                      ;\
     srli t6, t6, 12                                             ;\
     or t6, t6, t5                                               ;\
-    csrw satp, t6                                               ;
+    RVTEST_SATP_WRITE(t6)                                       ;

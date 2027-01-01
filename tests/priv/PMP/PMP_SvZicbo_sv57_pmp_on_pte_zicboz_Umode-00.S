@@ -59,7 +59,7 @@ RVTEST_BEGIN
   LA(a0, Mtramptbl_sv)
   SAVE_AREA_SETUP(va_rvtest_code_begin, rvtest_code_begin, code, LEVEL4)
 
-  SATP_SETUP_RV64(sv57) // Enable address translation.
+  RVTEST_SATP(sv57) // Enable address translation.
   sfence.vma
 
   LI(x9, MENVCFG_CBZE)
@@ -84,7 +84,7 @@ PMP_SvZicbo_cg_PMP_perm_write_pmpcfg0:
   sfence.vma
 
   LI(x14, (va_data >> 48) << 48)
-  LA(x9, rvtest_data_1)
+  RVTEST_PA(x9, rvtest_data_1)
   slli x9, x9, 16
   srli x9, x9, 16
   add x14, x14, x9
@@ -110,7 +110,7 @@ PMP_SvZicbo_cg_cp_PTE_PMP_rw_unset_cbo_u_test1_cbo_zero:
   sfence.vma
 
   LI(x14, (va_data >> 39) << 39)
-  LA(x9, rvtest_data_1)
+  RVTEST_PA(x9, rvtest_data_1)
   slli x9, x9, 25
   srli x9, x9, 25
   add x14, x14, x9
@@ -136,7 +136,7 @@ PMP_SvZicbo_cg_cp_PTE_PMP_rw_unset_cbo_u_test2_cbo_zero:
   sfence.vma
 
   LI(x14, (va_data >> 30) << 30)
-  LA(x9, rvtest_data_1)
+  RVTEST_PA(x9, rvtest_data_1)
   slli x9, x9, 34
   srli x9, x9, 34
   add x14, x14, x9
@@ -163,7 +163,7 @@ PMP_SvZicbo_cg_cp_PTE_PMP_rw_unset_cbo_u_test3_cbo_zero:
   sfence.vma
 
   LI(x14, (va_data >> 21) << 21)
-  LA(x9, rvtest_data_1)
+  RVTEST_PA(x9, rvtest_data_1)
   slli x9, x9, 43
   srli x9, x9, 43
   add x14, x14, x9
@@ -191,7 +191,7 @@ PMP_SvZicbo_cg_cp_PTE_PMP_rw_unset_cbo_u_test4_cbo_zero:
   sfence.vma
 
   LI(x14, (va_data >> 12) << 12)
-  LA(x9, rvtest_data_1)
+  RVTEST_PA(x9, rvtest_data_1)
   slli x9, x9, 52
   srli x9, x9, 52
   add x14, x14, x9

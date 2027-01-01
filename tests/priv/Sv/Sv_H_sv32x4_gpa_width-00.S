@@ -37,74 +37,80 @@ RVTEST_BEGIN
 //   G-stage leaf valid and invalid; the guest-page fault reports guest physical address bits 33:2 in htval
 /////////////////////////////////
 
+// Set hgatp first, because RVTEST_GPA reads it
+  RVTEST_PA(x15, rvtest_Hroot_pg_tbl)
+  LI(x8, 0x80000000)
+  srli x15, x15, 12
+  or x15, x15, x8
+  csrw hgatp, x15
 // Identity map the test image in both stages
-  LA(x15, rvtest_code_begin)
+  RVTEST_VA(x15, rvtest_code_begin)
   srli x15, x15, 22
   slli x15, x15, 20
   srli x15, x15, 18
   LA(x9, rvtest_Hroot_pg_tbl)
   add x15, x15, x9
-  LA(x8, rvtest_code_begin)
+  RVTEST_PA(x8, rvtest_code_begin)
   srli x8, x8, 22
   slli x8, x8, 20
   LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
   or x8, x8, x9
   SREG x8, 0(x15)
-  LA(x15, rvtest_code_begin)
+  RVTEST_VA(x15, rvtest_code_begin)
   srli x15, x15, 22
   slli x15, x15, 22
   srli x15, x15, 20
   LA(x9, rvtest_Vroot_pg_tbl)
   add x15, x15, x9
-  LA(x8, rvtest_code_begin)
+  RVTEST_GPA(x8, x9, rvtest_code_begin)
   srli x8, x8, 22
   slli x8, x8, 20
   LI(x9, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x8, x8, x9
   SREG x8, 0(x15)
-  LA(x15, rvtest_data_begin)
+  RVTEST_VA(x15, rvtest_data_begin)
   srli x15, x15, 22
   slli x15, x15, 20
   srli x15, x15, 18
   LA(x9, rvtest_Hroot_pg_tbl)
   add x15, x15, x9
-  LA(x8, rvtest_data_begin)
+  RVTEST_PA(x8, rvtest_data_begin)
   srli x8, x8, 22
   slli x8, x8, 20
   LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
   or x8, x8, x9
   SREG x8, 0(x15)
-  LA(x15, rvtest_data_begin)
+  RVTEST_VA(x15, rvtest_data_begin)
   srli x15, x15, 22
   slli x15, x15, 22
   srli x15, x15, 20
   LA(x9, rvtest_Vroot_pg_tbl)
   add x15, x15, x9
-  LA(x8, rvtest_data_begin)
+  RVTEST_GPA(x8, x9, rvtest_data_begin)
   srli x8, x8, 22
   slli x8, x8, 20
   LI(x9, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x8, x8, x9
   SREG x8, 0(x15)
-  LA(x15, rvtest_sig_end)
+  RVTEST_VA(x15, rvtest_sig_end)
   srli x15, x15, 22
   slli x15, x15, 20
   srli x15, x15, 18
   LA(x9, rvtest_Hroot_pg_tbl)
   add x15, x15, x9
-  LA(x8, rvtest_sig_end)
+  RVTEST_PA(x8, rvtest_sig_end)
   srli x8, x8, 22
   slli x8, x8, 20
   LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
   or x8, x8, x9
   SREG x8, 0(x15)
-  LA(x15, rvtest_sig_end)
+  RVTEST_VA(x15, rvtest_sig_end)
   srli x15, x15, 22
   slli x15, x15, 22
   srli x15, x15, 20
   LA(x9, rvtest_Vroot_pg_tbl)
   add x15, x15, x9
-  LA(x8, rvtest_sig_end)
+  RVTEST_GPA(x8, x9, rvtest_sig_end)
   srli x8, x8, 22
   slli x8, x8, 20
   LI(x9, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -112,7 +118,7 @@ RVTEST_BEGIN
   SREG x8, 0(x15)
 // Map the code region again at the guest alias
   LA(x15, rvtest_Hroot_pg_tbl + (((0xC0000000) >> 22) & 0xfff) * 4)
-  LA(x8, rvtest_code_begin)
+  RVTEST_PA(x8, rvtest_code_begin)
   srli x8, x8, 22
   slli x8, x8, 20
   LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -130,13 +136,8 @@ RVTEST_BEGIN
   LA(x15, Vtramptbl_sv)
   SREG x8, code_bgn_off(x15)
 
+  RVTEST_GPA(x15, x8, rvtest_Vroot_pg_tbl)
   LI(x8, 0x80000000)
-  LA(x15, rvtest_Hroot_pg_tbl)
-  srli x15, x15, 12
-  or x15, x15, x8
-  csrw hgatp, x15
-  LI(x8, 0x80000000)
-  LA(x15, rvtest_Vroot_pg_tbl)
   srli x15, x15, 12
   or x15, x15, x8
   csrw vsatp, x15
@@ -148,7 +149,7 @@ RVTEST_BEGIN
   csrc vsstatus, x13
   csrw hedeleg, zero
   LA(x6, rvtest_Vroot_pg_tbl + (((0x90407000) >> 22) & 0x3ff) * 4)
-  LA(x8, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x8, x15, rvtest_vlvl0_pg_tbl)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x15, PTE_V)
@@ -158,14 +159,14 @@ RVTEST_BEGIN
   LI(x8, (((0x1d0407000) >> 12) << 10) | (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V))
   SREG x8, 0(x6)
   LA(x6, rvtest_Hroot_pg_tbl + (((0x1d0407000) >> 22) & 0xfff) * 4)
-  LA(x8, rvtest_hlvl0_pg_tbl)
+  RVTEST_PA(x8, rvtest_hlvl0_pg_tbl)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x15, PTE_V)
   or x8, x8, x15
   SREG x8, 0(x6)
   LA(x6, rvtest_hlvl0_pg_tbl + (((0x1d0407000) >> 12) & 0x3ff) * 4)
-  LA(x8, svh_page)
+  RVTEST_PA(x8, svh_page)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x15, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -184,7 +185,7 @@ Sv_H_twostage_cg_cp_hgatp_sv32x4_gpa_gpa1_valid_load:
   RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_twostage_cg_cp_hgatp_sv32x4_gpa_gpa1_valid_load, Sv_H_twostage_cg_cp_hgatp_sv32x4_gpa_gpa1_valid_load_str)
 
   LA(x13, rvtest_Vroot_pg_tbl + (((0x90407000) >> 22) & 0x3ff) * 4)
-  LA(x9, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x9, x6, rvtest_vlvl0_pg_tbl)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x6, PTE_V)
@@ -194,14 +195,14 @@ Sv_H_twostage_cg_cp_hgatp_sv32x4_gpa_gpa1_valid_load:
   LI(x9, (((0x1d0407000) >> 12) << 10) | (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V))
   SREG x9, 0(x13)
   LA(x13, rvtest_Hroot_pg_tbl + (((0x1d0407000) >> 22) & 0xfff) * 4)
-  LA(x9, rvtest_hlvl0_pg_tbl)
+  RVTEST_PA(x9, rvtest_hlvl0_pg_tbl)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x6, PTE_V)
   or x9, x9, x6
   SREG x9, 0(x13)
   LA(x13, rvtest_hlvl0_pg_tbl + (((0x1d0407000) >> 12) & 0x3ff) * 4)
-  LA(x9, svh_page)
+  RVTEST_PA(x9, svh_page)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R)
@@ -220,7 +221,7 @@ Sv_H_twostage_cg_cp_hgatp_sv32x4_gpa_gpa1_invalid_load:
   RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_twostage_cg_cp_hgatp_sv32x4_gpa_gpa1_invalid_load, Sv_H_twostage_cg_cp_hgatp_sv32x4_gpa_gpa1_invalid_load_str)
 
   LA(x13, rvtest_Vroot_pg_tbl + (((0x90407000) >> 22) & 0x3ff) * 4)
-  LA(x15, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x15, x9, rvtest_vlvl0_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x9, PTE_V)
@@ -230,14 +231,14 @@ Sv_H_twostage_cg_cp_hgatp_sv32x4_gpa_gpa1_invalid_load:
   LI(x15, (((0x2d0407000) >> 12) << 10) | (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V))
   SREG x15, 0(x13)
   LA(x13, rvtest_Hroot_pg_tbl + (((0x2d0407000) >> 22) & 0xfff) * 4)
-  LA(x15, rvtest_hlvl0_pg_tbl)
+  RVTEST_PA(x15, rvtest_hlvl0_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x9, PTE_V)
   or x15, x15, x9
   SREG x15, 0(x13)
   LA(x13, rvtest_hlvl0_pg_tbl + (((0x2d0407000) >> 12) & 0x3ff) * 4)
-  LA(x15, svh_page)
+  RVTEST_PA(x15, svh_page)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -256,7 +257,7 @@ Sv_H_twostage_cg_cp_hgatp_sv32x4_gpa_gpa2_valid_load:
   RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_twostage_cg_cp_hgatp_sv32x4_gpa_gpa2_valid_load, Sv_H_twostage_cg_cp_hgatp_sv32x4_gpa_gpa2_valid_load_str)
 
   LA(x6, rvtest_Vroot_pg_tbl + (((0x90407000) >> 22) & 0x3ff) * 4)
-  LA(x8, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x8, x13, rvtest_vlvl0_pg_tbl)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x13, PTE_V)
@@ -266,14 +267,14 @@ Sv_H_twostage_cg_cp_hgatp_sv32x4_gpa_gpa2_valid_load:
   LI(x8, (((0x2d0407000) >> 12) << 10) | (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V))
   SREG x8, 0(x6)
   LA(x6, rvtest_Hroot_pg_tbl + (((0x2d0407000) >> 22) & 0xfff) * 4)
-  LA(x8, rvtest_hlvl0_pg_tbl)
+  RVTEST_PA(x8, rvtest_hlvl0_pg_tbl)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x13, PTE_V)
   or x8, x8, x13
   SREG x8, 0(x6)
   LA(x6, rvtest_hlvl0_pg_tbl + (((0x2d0407000) >> 12) & 0x3ff) * 4)
-  LA(x8, svh_page)
+  RVTEST_PA(x8, svh_page)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x13, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R)
@@ -292,7 +293,7 @@ Sv_H_twostage_cg_cp_hgatp_sv32x4_gpa_gpa2_invalid_load:
   RVTEST_SIGUPD(x2, x5, x4, x6, Sv_H_twostage_cg_cp_hgatp_sv32x4_gpa_gpa2_invalid_load, Sv_H_twostage_cg_cp_hgatp_sv32x4_gpa_gpa2_invalid_load_str)
 
   LA(x9, rvtest_Vroot_pg_tbl + (((0x90407000) >> 22) & 0x3ff) * 4)
-  LA(x6, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x6, x15, rvtest_vlvl0_pg_tbl)
   srli x6, x6, 12
   slli x6, x6, 10
   LI(x15, PTE_V)
@@ -302,14 +303,14 @@ Sv_H_twostage_cg_cp_hgatp_sv32x4_gpa_gpa2_invalid_load:
   LI(x6, (((0x3d0407000) >> 12) << 10) | (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V))
   SREG x6, 0(x9)
   LA(x9, rvtest_Hroot_pg_tbl + (((0x3d0407000) >> 22) & 0xfff) * 4)
-  LA(x6, rvtest_hlvl0_pg_tbl)
+  RVTEST_PA(x6, rvtest_hlvl0_pg_tbl)
   srli x6, x6, 12
   slli x6, x6, 10
   LI(x15, PTE_V)
   or x6, x6, x15
   SREG x6, 0(x9)
   LA(x9, rvtest_hlvl0_pg_tbl + (((0x3d0407000) >> 12) & 0x3ff) * 4)
-  LA(x6, svh_page)
+  RVTEST_PA(x6, svh_page)
   srli x6, x6, 12
   slli x6, x6, 10
   LI(x15, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -328,7 +329,7 @@ Sv_H_twostage_cg_cp_hgatp_sv32x4_gpa_gpa3_valid_load:
   RVTEST_SIGUPD(x2, x5, x4, x9, Sv_H_twostage_cg_cp_hgatp_sv32x4_gpa_gpa3_valid_load, Sv_H_twostage_cg_cp_hgatp_sv32x4_gpa_gpa3_valid_load_str)
 
   LA(x6, rvtest_Vroot_pg_tbl + (((0x90407000) >> 22) & 0x3ff) * 4)
-  LA(x9, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x9, x14, rvtest_vlvl0_pg_tbl)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x14, PTE_V)
@@ -338,14 +339,14 @@ Sv_H_twostage_cg_cp_hgatp_sv32x4_gpa_gpa3_valid_load:
   LI(x9, (((0x3d0407000) >> 12) << 10) | (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V))
   SREG x9, 0(x6)
   LA(x6, rvtest_Hroot_pg_tbl + (((0x3d0407000) >> 22) & 0xfff) * 4)
-  LA(x9, rvtest_hlvl0_pg_tbl)
+  RVTEST_PA(x9, rvtest_hlvl0_pg_tbl)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x14, PTE_V)
   or x9, x9, x14
   SREG x9, 0(x6)
   LA(x6, rvtest_hlvl0_pg_tbl + (((0x3d0407000) >> 12) & 0x3ff) * 4)
-  LA(x9, svh_page)
+  RVTEST_PA(x9, svh_page)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x14, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R)
@@ -367,7 +368,7 @@ Sv_H_twostage_cg_cp_hgatp_sv32x4_gpa_gpa3_invalid_load:
   csrw hgatp, zero
   hfence.gvma
   hfence.vvma
-  LA(x9, rvtest_code_begin)
+  RVTEST_PA(x9, rvtest_code_begin)
   LA(x15, Vtramptbl_sv)
   SREG x9, code_bgn_off(x15)
   LI(x8, SSTATUS_SUM | SSTATUS_MXR)

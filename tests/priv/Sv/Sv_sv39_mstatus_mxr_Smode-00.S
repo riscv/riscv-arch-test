@@ -54,7 +54,7 @@ RVTEST_BEGIN
   LA(a0, Mtramptbl_sv)
   SAVE_AREA_SETUP(va_rvtest_code_begin, rvtest_code_begin, code, LEVEL2)
 
-  SATP_SETUP_RV64(sv39) // Enable address translation.
+  RVTEST_SATP(sv39) // Enable address translation.
   sfence.vma
 
   LI(x13, 0x800) // Test signature initialization
@@ -69,7 +69,7 @@ RVTEST_BEGIN
   csrc  sstatus, x8
 
   LI(x15, (va_data >> 30) << 30)
-  LA(x8, rvtest_data_1)
+  RVTEST_PA(x8, rvtest_data_1)
   slli x8, x8, 34
   srli x8, x8, 34
   add x15, x15, x8
@@ -107,7 +107,7 @@ Sv_vm_permissions_cg_cp_spage_exec_s_i_test1_exec:
   csrs  sstatus, x8
 
   LI(x15, (va_data >> 30) << 30)
-  LA(x8, rvtest_data_1)
+  RVTEST_PA(x8, rvtest_data_1)
   slli x8, x8, 34
   srli x8, x8, 34
   add x15, x15, x8
@@ -146,7 +146,7 @@ Sv_vm_permissions_cg_cp_spage_exec_s_i_test2_exec:
   csrc  sstatus, x8
 
   LI(x15, (va_data >> 21) << 21)
-  LA(x8, rvtest_data_1)
+  RVTEST_PA(x8, rvtest_data_1)
   slli x8, x8, 43
   srli x8, x8, 43
   add x15, x15, x8
@@ -185,7 +185,7 @@ Sv_vm_permissions_cg_cp_spage_exec_s_i_test3_exec:
   csrs  sstatus, x8
 
   LI(x15, (va_data >> 21) << 21)
-  LA(x8, rvtest_data_1)
+  RVTEST_PA(x8, rvtest_data_1)
   slli x8, x8, 43
   srli x8, x8, 43
   add x15, x15, x8
@@ -225,7 +225,7 @@ Sv_vm_permissions_cg_cp_spage_exec_s_i_test4_exec:
   csrc  sstatus, x8
 
   LI(x15, (va_data >> 12) << 12)
-  LA(x8, rvtest_data_1)
+  RVTEST_PA(x8, rvtest_data_1)
   slli x8, x8, 52
   srli x8, x8, 52
   add x15, x15, x8
@@ -265,7 +265,7 @@ Sv_vm_permissions_cg_cp_spage_exec_s_i_test5_exec:
   csrs  sstatus, x8
 
   LI(x15, (va_data >> 12) << 12)
-  LA(x8, rvtest_data_1)
+  RVTEST_PA(x8, rvtest_data_1)
   slli x8, x8, 52
   srli x8, x8, 52
   add x15, x15, x8

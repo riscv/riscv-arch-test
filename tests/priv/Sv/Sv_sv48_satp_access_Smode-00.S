@@ -35,10 +35,13 @@ RVTEST_BEGIN
 
   csrw scause, zero
 // satp.PPN points at the identity-mapped root table so the S-mode code keeps running
-  LA(x6, rvtest_Sroot_pg_tbl)
+  RVTEST_PA(x6, rvtest_Sroot_pg_tbl)
   srli x6, x6, 12
   LI(x15, SATP_MODE_SV48 << 60)
   or x6, x6, x15
+#ifdef RVMODEL_VA_OFFSET
+  RVTEST_SATP_WRITE(x6)
+#endif
   csrw satp, x6
 Sv_satp_cg_cp_access_s_mode_sv48:
   # Read satp into x9 and check against expected.

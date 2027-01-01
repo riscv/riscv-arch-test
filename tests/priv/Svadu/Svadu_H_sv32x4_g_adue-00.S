@@ -36,38 +36,44 @@ RVTEST_BEGIN
 //   menvcfg.ADUE = 0 (guest-page fault) and 1 (hardware update, checked in the PTE)
 /////////////////////////////////
 
+// Set hgatp first, because RVTEST_GPA reads it
+  RVTEST_PA(x15, rvtest_Hroot_pg_tbl)
+  LI(x14, 0x80000000)
+  srli x15, x15, 12
+  or x15, x15, x14
+  csrw hgatp, x15
 // Identity map the test image in both stages
-  LA(x15, rvtest_code_begin)
+  RVTEST_VA(x15, rvtest_code_begin)
   srli x15, x15, 22
   slli x15, x15, 20
   srli x15, x15, 18
   LA(x6, rvtest_Hroot_pg_tbl)
   add x15, x15, x6
-  LA(x14, rvtest_code_begin)
+  RVTEST_PA(x14, rvtest_code_begin)
   srli x14, x14, 22
   slli x14, x14, 20
   LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
   or x14, x14, x6
   SREG x14, 0(x15)
-  LA(x15, rvtest_data_begin)
+  RVTEST_VA(x15, rvtest_data_begin)
   srli x15, x15, 22
   slli x15, x15, 20
   srli x15, x15, 18
   LA(x6, rvtest_Hroot_pg_tbl)
   add x15, x15, x6
-  LA(x14, rvtest_data_begin)
+  RVTEST_PA(x14, rvtest_data_begin)
   srli x14, x14, 22
   slli x14, x14, 20
   LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
   or x14, x14, x6
   SREG x14, 0(x15)
-  LA(x15, rvtest_sig_end)
+  RVTEST_VA(x15, rvtest_sig_end)
   srli x15, x15, 22
   slli x15, x15, 20
   srli x15, x15, 18
   LA(x6, rvtest_Hroot_pg_tbl)
   add x15, x15, x6
-  LA(x14, rvtest_sig_end)
+  RVTEST_PA(x14, rvtest_sig_end)
   srli x14, x14, 22
   slli x14, x14, 20
   LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -75,7 +81,7 @@ RVTEST_BEGIN
   SREG x14, 0(x15)
 // Map the code region again at the guest alias
   LA(x15, rvtest_Hroot_pg_tbl + (((0xC0000000) >> 22) & 0xfff) * 4)
-  LA(x14, rvtest_code_begin)
+  RVTEST_PA(x14, rvtest_code_begin)
   srli x14, x14, 22
   slli x14, x14, 20
   LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -90,11 +96,6 @@ RVTEST_BEGIN
   LA(x15, Vtramptbl_sv)
   SREG x14, code_bgn_off(x15)
 
-  LI(x14, 0x80000000)
-  LA(x15, rvtest_Hroot_pg_tbl)
-  srli x15, x15, 12
-  or x15, x15, x14
-  csrw hgatp, x15
   csrw vsatp, zero
   hfence.gvma
   hfence.vvma
@@ -105,14 +106,14 @@ RVTEST_BEGIN
   csrw hedeleg, zero
   RVTEST_TSBI_CSR_CLEAR(CSR_MENVCFGH, MENVCFGH_ADUE)
   LA(x15, rvtest_Hroot_pg_tbl + (((0xD0407000) >> 22) & 0xfff) * 4)
-  LA(x13, rvtest_hlvl0_pg_tbl)
+  RVTEST_PA(x13, rvtest_hlvl0_pg_tbl)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x8, PTE_V)
   or x13, x13, x8
   SREG x13, 0(x15)
   LA(x15, rvtest_hlvl0_pg_tbl + (((0xD0407000) >> 12) & 0x3ff) * 4)
-  LA(x13, svh_page)
+  RVTEST_PA(x13, svh_page)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x8, PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -141,14 +142,14 @@ Svadu_H_cg_cp_hgatp_adue_madue0_a0_d0_store_pte:
   RVTEST_SIGUPD(x2, x5, x4, x8, Svadu_H_cg_cp_hgatp_adue_madue0_a0_d0_store_pte, Svadu_H_cg_cp_hgatp_adue_madue0_a0_d0_store_pte_str)
   RVTEST_TSBI_CSR_CLEAR(CSR_MENVCFGH, MENVCFGH_ADUE)
   LA(x15, rvtest_Hroot_pg_tbl + (((0xD0407000) >> 22) & 0xfff) * 4)
-  LA(x9, rvtest_hlvl0_pg_tbl)
+  RVTEST_PA(x9, rvtest_hlvl0_pg_tbl)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x6, PTE_V)
   or x9, x9, x6
   SREG x9, 0(x15)
   LA(x15, rvtest_hlvl0_pg_tbl + (((0xD0407000) >> 12) & 0x3ff) * 4)
-  LA(x9, svh_page)
+  RVTEST_PA(x9, svh_page)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x6, PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -178,14 +179,14 @@ Svadu_H_cg_cp_hgatp_adue_madue0_a1_d0_store_pte:
   RVTEST_TSBI_CSR_CLEAR(CSR_MENVCFGH, MENVCFGH_ADUE)
   RVTEST_TSBI_CSR_SET(CSR_MENVCFGH, MENVCFGH_ADUE)
   LA(x6, rvtest_Hroot_pg_tbl + (((0xD0407000) >> 22) & 0xfff) * 4)
-  LA(x13, rvtest_hlvl0_pg_tbl)
+  RVTEST_PA(x13, rvtest_hlvl0_pg_tbl)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x14, PTE_V)
   or x13, x13, x14
   SREG x13, 0(x6)
   LA(x6, rvtest_hlvl0_pg_tbl + (((0xD0407000) >> 12) & 0x3ff) * 4)
-  LA(x13, svh_page)
+  RVTEST_PA(x13, svh_page)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x14, PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -213,14 +214,14 @@ Svadu_H_cg_cp_hgatp_adue_madue1_a0_d0_load_pte:
   RVTEST_TSBI_CSR_CLEAR(CSR_MENVCFGH, MENVCFGH_ADUE)
   RVTEST_TSBI_CSR_SET(CSR_MENVCFGH, MENVCFGH_ADUE)
   LA(x13, rvtest_Hroot_pg_tbl + (((0xD0407000) >> 22) & 0xfff) * 4)
-  LA(x8, rvtest_hlvl0_pg_tbl)
+  RVTEST_PA(x8, rvtest_hlvl0_pg_tbl)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x14, PTE_V)
   or x8, x8, x14
   SREG x8, 0(x13)
   LA(x13, rvtest_hlvl0_pg_tbl + (((0xD0407000) >> 12) & 0x3ff) * 4)
-  LA(x8, svh_page)
+  RVTEST_PA(x8, svh_page)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x14, PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -244,7 +245,7 @@ Svadu_H_cg_cp_hgatp_adue_madue1_a1_d0_store_pte:
   csrw hgatp, zero
   hfence.gvma
   hfence.vvma
-  LA(x13, rvtest_code_begin)
+  RVTEST_PA(x13, rvtest_code_begin)
   LA(x6, Vtramptbl_sv)
   SREG x13, code_bgn_off(x6)
   LI(x15, SSTATUS_SUM | SSTATUS_MXR)

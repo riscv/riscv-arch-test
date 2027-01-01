@@ -54,7 +54,7 @@ RVTEST_BEGIN
   LA(a0, Mtramptbl_sv)
   SAVE_AREA_SETUP(va_rvtest_code_begin, rvtest_code_begin, code, LEVEL3)
 
-  SATP_SETUP_RV64(sv48) // Enable address translation.
+  RVTEST_SATP(sv48) // Enable address translation.
   sfence.vma
 
   LI(x9, 0x800) // Test signature initialization
@@ -67,7 +67,7 @@ RVTEST_BEGIN
   sfence.vma
 
   LI(x8, (va_data >> 39) << 39)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 25
   srli x6, x6, 25
   add x8, x8, x6
@@ -102,7 +102,7 @@ Sv_res_global_pte_cg_cp_global_exec_s_test1_access1_exec:
   sfence.vma x0, x6
 
   LI(x8, (va_data >> 39) << 39)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 25
   srli x6, x6, 25
   add x8, x8, x6
@@ -139,7 +139,7 @@ Sv_res_global_pte_cg_cp_global_exec_s_test1_access2_exec:
   sfence.vma
 
   LI(x8, (va_data >> 30) << 30)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 34
   srli x6, x6, 34
   add x8, x8, x6
@@ -174,7 +174,7 @@ Sv_res_global_pte_cg_cp_global_exec_s_test2_access1_exec:
   sfence.vma x0, x6
 
   LI(x8, (va_data >> 30) << 30)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 34
   srli x6, x6, 34
   add x8, x8, x6
@@ -212,7 +212,7 @@ Sv_res_global_pte_cg_cp_global_exec_s_test2_access2_exec:
   sfence.vma
 
   LI(x8, (va_data >> 21) << 21)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 43
   srli x6, x6, 43
   add x8, x8, x6
@@ -247,7 +247,7 @@ Sv_res_global_pte_cg_cp_global_exec_s_test3_access1_exec:
   sfence.vma x0, x6
 
   LI(x8, (va_data >> 21) << 21)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 43
   srli x6, x6, 43
   add x8, x8, x6
@@ -286,7 +286,7 @@ Sv_res_global_pte_cg_cp_global_exec_s_test3_access2_exec:
   sfence.vma
 
   LI(x8, (va_data >> 12) << 12)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 52
   srli x6, x6, 52
   add x8, x8, x6
@@ -321,7 +321,7 @@ Sv_res_global_pte_cg_cp_global_exec_s_test4_access1_exec:
   sfence.vma x0, x6
 
   LI(x8, (va_data >> 12) << 12)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 52
   srli x6, x6, 52
   add x8, x8, x6

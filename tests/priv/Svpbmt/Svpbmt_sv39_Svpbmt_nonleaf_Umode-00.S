@@ -54,7 +54,7 @@ RVTEST_BEGIN
   LA(a0, Mtramptbl_sv)
   SAVE_AREA_SETUP(va_rvtest_code_begin, rvtest_code_begin, code, LEVEL2)
 
-  SATP_SETUP_RV64(sv39) // Enable address translation.
+  RVTEST_SATP(sv39) // Enable address translation.
   sfence.vma
 
   LI(x6, MENVCFG_PBMTE)
@@ -71,7 +71,7 @@ RVTEST_BEGIN
   sfence.vma
 
   LI(x8, (va_data >> 21) << 21)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 43
   srli x6, x6, 43
   add x8, x8, x6
@@ -108,7 +108,7 @@ Svpbmt_cg_nonleaf_PTE_pbmt_exec_u_test1_exec:
   sfence.vma
 
   LI(x8, (va_data >> 21) << 21)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 43
   srli x6, x6, 43
   add x8, x8, x6
@@ -145,7 +145,7 @@ Svpbmt_cg_nonleaf_PTE_pbmt_exec_u_test2_exec:
   sfence.vma
 
   LI(x8, (va_data >> 21) << 21)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 43
   srli x6, x6, 43
   add x8, x8, x6
@@ -183,7 +183,7 @@ Svpbmt_cg_nonleaf_PTE_pbmt_exec_u_test3_exec:
   sfence.vma
 
   LI(x8, (va_data >> 12) << 12)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 52
   srli x6, x6, 52
   add x8, x8, x6
@@ -221,7 +221,7 @@ Svpbmt_cg_nonleaf_PTE_pbmt_exec_u_test4_exec:
   sfence.vma
 
   LI(x8, (va_data >> 12) << 12)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 52
   srli x6, x6, 52
   add x8, x8, x6
@@ -259,7 +259,7 @@ Svpbmt_cg_nonleaf_PTE_pbmt_exec_u_test5_exec:
   sfence.vma
 
   LI(x8, (va_data >> 12) << 12)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 52
   srli x6, x6, 52
   add x8, x8, x6

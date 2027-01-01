@@ -54,7 +54,7 @@ RVTEST_BEGIN
   LA(a0, Mtramptbl_sv)
   SAVE_AREA_SETUP(va_rvtest_code_begin, rvtest_code_begin, code, LEVEL1)
 
-  SATP_SETUP_SV32 // Enable address translation.
+  RVTEST_SATP(sv32) // Enable address translation.
   sfence.vma
 
   LI(x14, 0x800) // Value for the stores
@@ -64,7 +64,7 @@ RVTEST_BEGIN
   SUPERPAGE_PTE_SETUP_SV32(rvtest_data_1, (PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R), va_data, LEVEL1)
   sfence.vma
   LI(x13, (va_data >> 22) << 22)
-  LA(x8, rvtest_data_1)
+  RVTEST_PA(x8, rvtest_data_1)
   slli x8, x8, 10
   srli x8, x8, 10
   add x13, x13, x8
@@ -89,7 +89,7 @@ Svvptc_cg_cp_load_test1_load:
   SUPERPAGE_PTE_SETUP_SV32(rvtest_data_1, (PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R), va_data, LEVEL1)
   sfence.vma
   LI(x13, (va_data >> 22) << 22)
-  LA(x8, rvtest_data_1)
+  RVTEST_PA(x8, rvtest_data_1)
   slli x8, x8, 10
   srli x8, x8, 10
   add x13, x13, x8
@@ -115,7 +115,7 @@ Svvptc_cg_cp_store_test1_store:
   SUPERPAGE_PTE_SETUP_SV32(rvtest_data_1, (PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R), va_data, LEVEL1)
   sfence.vma
   LI(x13, (va_data >> 22) << 22)
-  LA(x8, rvtest_data_1)
+  RVTEST_PA(x8, rvtest_data_1)
   slli x8, x8, 10
   srli x8, x8, 10
   add x13, x13, x8

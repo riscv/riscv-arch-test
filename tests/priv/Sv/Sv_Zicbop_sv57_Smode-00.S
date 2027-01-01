@@ -54,14 +54,14 @@ RVTEST_BEGIN
   LA(a0, Mtramptbl_sv)
   SAVE_AREA_SETUP(va_rvtest_code_begin, rvtest_code_begin, code, LEVEL4)
 
-  SATP_SETUP_RV64(sv57) // Enable address translation.
+  RVTEST_SATP(sv57) // Enable address translation.
   sfence.vma
 
   SUPERPAGE_PTE_SETUP_SV57(rvtest_data_1, (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V), va_data, LEVEL4)
   sfence.vma
 
   LI(x14, (va_data >> 48) << 48)
-  LA(x9, rvtest_data_1)
+  RVTEST_PA(x9, rvtest_data_1)
   slli x9, x9, 16
   srli x9, x9, 16
   add x14, x14, x9
@@ -80,7 +80,7 @@ Sv_Zicbop_cg_cp_zicbop_no_fault_s_test1_prefetch_w:
   sfence.vma
 
   LI(x14, (va_data >> 39) << 39)
-  LA(x9, rvtest_data_1)
+  RVTEST_PA(x9, rvtest_data_1)
   slli x9, x9, 25
   srli x9, x9, 25
   add x14, x14, x9
@@ -100,7 +100,7 @@ Sv_Zicbop_cg_cp_zicbop_no_fault_s_test2_prefetch_w:
   sfence.vma
 
   LI(x14, (va_data >> 30) << 30)
-  LA(x9, rvtest_data_1)
+  RVTEST_PA(x9, rvtest_data_1)
   slli x9, x9, 34
   srli x9, x9, 34
   add x14, x14, x9
@@ -121,7 +121,7 @@ Sv_Zicbop_cg_cp_zicbop_no_fault_s_test3_prefetch_w:
   sfence.vma
 
   LI(x14, (va_data >> 21) << 21)
-  LA(x9, rvtest_data_1)
+  RVTEST_PA(x9, rvtest_data_1)
   slli x9, x9, 43
   srli x9, x9, 43
   add x14, x14, x9
@@ -143,7 +143,7 @@ Sv_Zicbop_cg_cp_zicbop_no_fault_s_test4_prefetch_w:
   sfence.vma
 
   LI(x14, (va_data >> 12) << 12)
-  LA(x9, rvtest_data_1)
+  RVTEST_PA(x9, rvtest_data_1)
   slli x9, x9, 52
   srli x9, x9, 52
   add x14, x14, x9

@@ -55,7 +55,7 @@ RVTEST_BEGIN
   LA(a0, Mtramptbl_sv)
   SAVE_AREA_SETUP(va_rvtest_code_begin, rvtest_code_begin, code, LEVEL1)
 
-  SATP_SETUP_SV32 // Enable address translation.
+  RVTEST_SATP(sv32) // Enable address translation.
   sfence.vma
 
   LI(x9, 0x800) // Test signature initialization
@@ -64,7 +64,7 @@ RVTEST_BEGIN
   sfence.vma
 
   LI(x14, (va_data >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -95,7 +95,7 @@ Sv_ExceptionsZalrsc_cg_cp_misaligned_priority_u_test1_sc_success:
   sfence.vma
 
   LI(x14, (va_data >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -178,7 +178,7 @@ Sv_ExceptionsZalrsc_cg_cp_misaligned_priority_u_test4_sc:
   sfence.vma
 
   LI(x14, (va_data >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -203,7 +203,7 @@ Sv_ExceptionsZalrsc_cg_cp_misaligned_priority_u_test5_sc:
   sfence.vma
 
   LI(x14, (va_data >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6

@@ -34,11 +34,14 @@ RVTEST_BEGIN
 /////////////////////////////////
 
   csrw scause, zero
-  LA(x8, rvtest_Sroot_pg_tbl)
+  RVTEST_PA(x8, rvtest_Sroot_pg_tbl)
   srli x8, x8, 12
   LI(x14, SATP_MODE_SV39 << 60)
   or x8, x8, x14
   LI(x9, 1 << 44)
+#ifdef RVMODEL_VA_OFFSET
+  RVTEST_SATP_WRITE(x8)
+#endif
   csrw satp, x8
 Sv_satp_cg_cp_access_s_s_csrw:
   # Read satp into x6 and check against expected.
@@ -51,17 +54,20 @@ Sv_satp_cg_cp_access_s_s_csrs:
 Sv_satp_cg_cp_access_s_s_csrc:
   # Read satp into x6 and check against expected.
   RVTEST_SIGUPD_CSR_READ(satp, x6, Sv_satp_cg_cp_access_s_s_csrc, Sv_satp_cg_cp_access_s_s_csrc_str)
-  csrw satp, zero
+  RVTEST_SATP_WRITE(x0)
   RVTEST_TSBI_GOTO_UMODE
   csrw satp, x0
   csrs satp, x0
   csrc satp, x0
   RVTEST_TSBI_GOTO_SMODE
 // satp.PPN points at the identity-mapped root table so the S-mode code keeps running
-  LA(x8, rvtest_Sroot_pg_tbl)
+  RVTEST_PA(x8, rvtest_Sroot_pg_tbl)
   srli x8, x8, 12
   LI(x14, SATP_MODE_SV39 << 60)
   or x8, x8, x14
+#ifdef RVMODEL_VA_OFFSET
+  RVTEST_SATP_WRITE(x8)
+#endif
   csrw satp, x8
 Sv_satp_cg_cp_access_s_mode_sv39:
   # Read satp into x6 and check against expected.

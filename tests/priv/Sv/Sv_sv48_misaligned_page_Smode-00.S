@@ -54,7 +54,7 @@ RVTEST_BEGIN
   LA(a0, Mtramptbl_sv)
   SAVE_AREA_SETUP(va_rvtest_code_begin, rvtest_code_begin, code, LEVEL3)
 
-  SATP_SETUP_RV64(sv48) // Enable address translation.
+  RVTEST_SATP(sv48) // Enable address translation.
   sfence.vma
 
   LI(x8, 0x800) // Test signature initialization
@@ -67,7 +67,7 @@ RVTEST_BEGIN
   sfence.vma
 
   LI(x15, (va_data >> 39) << 39)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 25
   srli x6, x6, 25
   add x15, x15, x6
@@ -104,7 +104,7 @@ Sv_vm_permissions_cg_cp_misaligned_exec_s_test1_exec:
   sfence.vma
 
   LI(x15, (va_data >> 30) << 30)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 34
   srli x6, x6, 34
   add x15, x15, x6
@@ -142,7 +142,7 @@ Sv_vm_permissions_cg_cp_misaligned_exec_s_test2_exec:
   sfence.vma
 
   LI(x15, (va_data >> 21) << 21)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 43
   srli x6, x6, 43
   add x15, x15, x6

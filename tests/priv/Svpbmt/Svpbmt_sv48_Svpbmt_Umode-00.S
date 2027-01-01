@@ -54,7 +54,7 @@ RVTEST_BEGIN
   LA(a0, Mtramptbl_sv)
   SAVE_AREA_SETUP(va_rvtest_code_begin, rvtest_code_begin, code, LEVEL3)
 
-  SATP_SETUP_RV64(sv48) // Enable address translation.
+  RVTEST_SATP(sv48) // Enable address translation.
   sfence.vma
 
   LI(x15, MENVCFG_PBMTE)
@@ -78,7 +78,7 @@ RVTEST_BEGIN
   sfence.vma
 
   LI(x14, (va_data >> 39) << 39)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 25
   srli x15, x15, 25
   add x14, x14, x15
@@ -123,7 +123,7 @@ Svpbmt_cg_leaf_PTE_pbmt_exec_u_test1_exec:
   sfence.vma
 
   LI(x14, (va_data >> 39) << 39)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 25
   srli x15, x15, 25
   add x14, x14, x15
@@ -169,7 +169,7 @@ Svpbmt_cg_leaf_PTE_pbmt_exec_u_test2_exec:
   sfence.vma
 
   LI(x14, (va_data >> 39) << 39)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 25
   srli x15, x15, 25
   add x14, x14, x15
@@ -216,7 +216,7 @@ Svpbmt_cg_leaf_PTE_pbmt_reserved_enc_exec_u_test3_exec:
   sfence.vma
 
   LI(x14, (va_data >> 30) << 30)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 34
   srli x15, x15, 34
   add x14, x14, x15
@@ -262,7 +262,7 @@ Svpbmt_cg_leaf_PTE_pbmt_exec_u_test4_exec:
   sfence.vma
 
   LI(x14, (va_data >> 30) << 30)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 34
   srli x15, x15, 34
   add x14, x14, x15
@@ -309,7 +309,7 @@ Svpbmt_cg_leaf_PTE_pbmt_exec_u_test5_exec:
   sfence.vma
 
   LI(x14, (va_data >> 30) << 30)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 34
   srli x15, x15, 34
   add x14, x14, x15
@@ -357,7 +357,7 @@ Svpbmt_cg_leaf_PTE_pbmt_reserved_enc_exec_u_test6_exec:
   sfence.vma
 
   LI(x14, (va_data >> 21) << 21)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 43
   srli x15, x15, 43
   add x14, x14, x15
@@ -404,7 +404,7 @@ Svpbmt_cg_leaf_PTE_pbmt_exec_u_test7_exec:
   sfence.vma
 
   LI(x14, (va_data >> 21) << 21)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 43
   srli x15, x15, 43
   add x14, x14, x15
@@ -452,7 +452,7 @@ Svpbmt_cg_leaf_PTE_pbmt_exec_u_test8_exec:
   sfence.vma
 
   LI(x14, (va_data >> 21) << 21)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 43
   srli x15, x15, 43
   add x14, x14, x15
@@ -501,7 +501,7 @@ Svpbmt_cg_leaf_PTE_pbmt_reserved_enc_exec_u_test9_exec:
   sfence.vma
 
   LI(x14, (va_data >> 12) << 12)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 52
   srli x15, x15, 52
   add x14, x14, x15
@@ -549,7 +549,7 @@ Svpbmt_cg_leaf_PTE_pbmt_exec_u_test10_exec:
   sfence.vma
 
   LI(x14, (va_data >> 12) << 12)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 52
   srli x15, x15, 52
   add x14, x14, x15
@@ -598,7 +598,7 @@ Svpbmt_cg_leaf_PTE_pbmt_exec_u_test11_exec:
   sfence.vma
 
   LI(x14, (va_data >> 12) << 12)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 52
   srli x15, x15, 52
   add x14, x14, x15

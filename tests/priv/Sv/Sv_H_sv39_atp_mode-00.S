@@ -1682,57 +1682,103 @@ Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode15:
   RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode15, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode15_str)
 #endif // defined(UDB_SV39X4_TRANSLATION)
   csrw hgatp, x14
+#if !defined(RVMODEL_VA_OFFSET) || defined(UDB_SV39X4_TRANSLATION)
+#ifdef RVMODEL_VA_OFFSET
+// Use low guest physical addresses, which every VS-stage mode can map to themselves
+  RVTEST_PA(x6, rvtest_Hroot_pg_tbl)
+  LI(x14, 0x8000000000000000)
+  srli x6, x6, 12
+  or x6, x6, x14
+  csrw hgatp, x6
+  RVTEST_VA(x6, rvtest_code_begin)
+  srli x6, x6, 30
+  slli x6, x6, 53
+  srli x6, x6, 50
+  LA(x8, rvtest_Hroot_pg_tbl)
+  add x6, x6, x8
+  RVTEST_PA(x14, rvtest_code_begin)
+  srli x14, x14, 30
+  slli x14, x14, 28
+  LI(x8, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x14, x14, x8
+  SREG x14, 0(x6)
+  RVTEST_VA(x6, rvtest_data_begin)
+  srli x6, x6, 30
+  slli x6, x6, 53
+  srli x6, x6, 50
+  LA(x8, rvtest_Hroot_pg_tbl)
+  add x6, x6, x8
+  RVTEST_PA(x14, rvtest_data_begin)
+  srli x14, x14, 30
+  slli x14, x14, 28
+  LI(x8, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x14, x14, x8
+  SREG x14, 0(x6)
+  RVTEST_VA(x6, rvtest_sig_end)
+  srli x6, x6, 30
+  slli x6, x6, 53
+  srli x6, x6, 50
+  LA(x8, rvtest_Hroot_pg_tbl)
+  add x6, x6, x8
+  RVTEST_PA(x14, rvtest_sig_end)
+  srli x14, x14, 30
+  slli x14, x14, 28
+  LI(x8, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x14, x14, x8
+  SREG x14, 0(x6)
+#else
+  csrw hgatp, zero
+#endif
 // Identity map the test image in the VS-stage
-  LA(x6, rvtest_code_begin)
+  RVTEST_VA(x6, rvtest_code_begin)
   srli x6, x6, 30
   slli x6, x6, 55
   srli x6, x6, 52
   LA(x8, rvtest_Vroot_pg_tbl)
   add x6, x6, x8
-  LA(x14, rvtest_code_begin)
+  RVTEST_GPA(x14, x8, rvtest_code_begin)
   srli x14, x14, 30
   slli x14, x14, 28
   LI(x8, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x14, x14, x8
   SREG x14, 0(x6)
-  LA(x6, rvtest_data_begin)
+  RVTEST_VA(x6, rvtest_data_begin)
   srli x6, x6, 30
   slli x6, x6, 55
   srli x6, x6, 52
   LA(x8, rvtest_Vroot_pg_tbl)
   add x6, x6, x8
-  LA(x14, rvtest_data_begin)
+  RVTEST_GPA(x14, x8, rvtest_data_begin)
   srli x14, x14, 30
   slli x14, x14, 28
   LI(x8, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x14, x14, x8
   SREG x14, 0(x6)
-  LA(x6, rvtest_sig_end)
+  RVTEST_VA(x6, rvtest_sig_end)
   srli x6, x6, 30
   slli x6, x6, 55
   srli x6, x6, 52
   LA(x8, rvtest_Vroot_pg_tbl)
   add x6, x6, x8
-  LA(x14, rvtest_sig_end)
+  RVTEST_GPA(x14, x8, rvtest_sig_end)
   srli x14, x14, 30
   slli x14, x14, 28
   LI(x8, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x14, x14, x8
   SREG x14, 0(x6)
-  LA(x6, rvtest_code_begin)
+  RVTEST_VA(x6, rvtest_code_begin)
   srli x6, x6, 39
   slli x6, x6, 55
   srli x6, x6, 52
   LA(x8, rvtest_Vroot_pg_tbl)
   add x6, x6, x8
-  LA(x14, rvtest_code_begin)
+  RVTEST_GPA(x14, x8, rvtest_code_begin)
   srli x14, x14, 39
   slli x14, x14, 37
   LI(x8, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x14, x14, x8
   SREG x14, 0(x6)
   csrw vsatp, zero
-  csrw hgatp, zero
   hfence.vvma
   hfence.gvma
   RVTEST_TSBI_GOTO_VSMODE
@@ -2137,6 +2183,9 @@ Sv_H_csr_cg_cp_satp_mode_field_start8_mode15:
   csrw satp, zero
   sfence.vma
   RVTEST_TSBI_GOTO_SMODE
+  csrw hgatp, zero
+  hfence.gvma
+#endif // !defined(RVMODEL_VA_OFFSET) || defined(UDB_SV39X4_TRANSLATION)
 
 // Instantiate trap handlers and other epilog code, call RVMODEL_HALT at end of test
 RVTEST_CODE_END

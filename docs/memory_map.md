@@ -56,7 +56,7 @@ Additional details on what each section contains and why each section is needed 
 | `exit_cleanup` / `abort_test` | Test termination paths (calls `rvmodel_halt_pass` or `rvmodel_halt_fail`).       |
 | Trap handlers                 | One handler per privilege mode (`RVTEST_TRAP_HANDLER`).                          |
 | Failure code                  | Failure detection and diagnostic reporting (`RVTEST_FAILURE_CODE`).              |
-| `rvtest_identity_map`         | Forms identity-mapped superpages for S-mode trap handler access.                 |
+| `rvtest_identity_map`         | Maps the image with superpages for S-mode, offset by `RVMODEL_VA_OFFSET` if set. |
 
 `.text.rvtest` contains all of the actual test code that is common across all DUTs. For any DUT-specific operations, the DUT jumps to a function in the `.text.rvmodel` section to ensure the `.text.rvtest` section remains constant length.
 
@@ -69,7 +69,7 @@ Additional details on what each section contains and why each section is needed 
 | Trap save areas                        | One save area per privilege mode trap handler.                                                                                                                                              |
 | `rvtest_data_begin`                    | Start of test specific data label.                                                                                                                                                          |
 | _(test-specific data)_                 | Data defined by individual tests between `RVTEST_DATA_BEGIN` and `RVTEST_DATA_END`.                                                                                                         |
-| Page tables                            | Root page tables for S-mode, H-mode, and VS-mode (when corresponding trap routines are defined).                                                                                            |
+| Page tables                            | Root page tables for S-mode, H-mode, and VS-mode (when corresponding trap routines are defined). With `RVMODEL_VA_OFFSET`, each also has a level-3 table for the image.                     |
 | Failure scratch & strings              | Scratch area for failure reporting, followed by diagnostic strings (`successstr`, `failstr`, etc.).                                                                                         |
 | `rvtest_data_end`                      | End of test specific data label.                                                                                                                                                            |
 | `begin_signature` / `rvtest_sig_begin` | Start of the signature region (aligned to 16 bytes).                                                                                                                                        |

@@ -94,6 +94,7 @@ def _pf_identity_map(test_data: TestData) -> list[str]:
     """
     pte_reg, tmp_reg, slot_reg = test_data.int_regs.get_registers(3)
     lines = [
+        "#ifndef RVMODEL_VA_OFFSET  // otherwise the boot map is used",
         "# Identity superpage for code+data (PC-relative, link-address agnostic)",
         f"auipc x{pte_reg}, 0",
         "#if __riscv_xlen == 64",
@@ -122,6 +123,7 @@ def _pf_identity_map(test_data: TestData) -> list[str]:
         f"sw x{pte_reg}, 0(x{slot_reg})",
         "#endif",
         "sfence.vma",
+        "#endif  // RVMODEL_VA_OFFSET",
     ]
     test_data.int_regs.return_registers([pte_reg, tmp_reg, slot_reg])
     return lines
@@ -172,19 +174,19 @@ def _emit_pf_block(
             block.extend(extra_setup)
             block.append(test_data.add_testcase(name, coverpoint, covergroup))
             block.extend(asm)
-        block.extend(["csrwi satp, 0", "sfence.vma", ""])
+        block.extend(["RVTEST_SATP_WRITE(x0)", "sfence.vma", ""])
         return block
 
     lines = [comment_banner(coverpoint, section_title), ""]
     lines.append("#if __riscv_xlen == 64")
     lines.append("#ifdef SV39_SUPPORTED")
     lines.append("# RV64: Sv39")
-    lines.extend(_xlen_block(["SATP_SETUP_RV64(sv39)"], _pf_pte_setup_sv39(_VA_PF_PAGE_RV64, pte_flags), instrs_rv64))
+    lines.extend(_xlen_block(["RVTEST_SATP(sv39)"], _pf_pte_setup_sv39(_VA_PF_PAGE_RV64, pte_flags), instrs_rv64))
     lines.append("#endif  // SV39_SUPPORTED")
     lines.append("#else")
     lines.append("#ifdef SV32_SUPPORTED")
     lines.append("# RV32: Sv32")
-    lines.extend(_xlen_block(["SATP_SETUP_SV32"], _pf_pte_setup_sv32(_VA_PF_PAGE_RV32, pte_flags), instrs_rv32))
+    lines.extend(_xlen_block(["RVTEST_SATP(sv32)"], _pf_pte_setup_sv32(_VA_PF_PAGE_RV32, pte_flags), instrs_rv32))
     lines.append("#endif  // SV32_SUPPORTED")
     lines.append("#endif  // xlen")
     return lines

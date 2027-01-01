@@ -54,7 +54,7 @@ RVTEST_BEGIN
   LA(a0, Mtramptbl_sv)
   SAVE_AREA_SETUP(va_rvtest_code_begin, rvtest_code_begin, code, LEVEL1)
 
-  SATP_SETUP_SV32 // Enable address translation.
+  RVTEST_SATP(sv32) // Enable address translation.
   sfence.vma
 
   LI(   x9, MSTATUSH_SBE)
@@ -74,7 +74,7 @@ RVTEST_BEGIN
   .endr
   SREG x8, 0(x6)
 // The S-mode accesses run from the boot identity map, so its root PTE must be big-endian too.
-  LA(x15, rvtest_code_begin)
+  RVTEST_VA(x15, rvtest_code_begin)
   srli x15, x15, 22
   andi x15, x15, 0x3FF
   slli x15, x15, 2
@@ -111,7 +111,7 @@ RVTEST_BEGIN
   sfence.vma
 
   LI(x15, (va_data >> 22) << 22)
-  LA(x9, rvtest_data_1)
+  RVTEST_PA(x9, rvtest_data_1)
   slli x9, x9, 10
   srli x9, x9, 10
   add x15, x15, x9

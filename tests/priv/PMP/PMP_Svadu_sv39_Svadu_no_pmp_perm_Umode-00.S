@@ -59,7 +59,7 @@ RVTEST_BEGIN
   LA(a0, Mtramptbl_sv)
   SAVE_AREA_SETUP(va_rvtest_code_begin, rvtest_code_begin, code, LEVEL2)
 
-  SATP_SETUP_RV64(sv39) // Enable address translation.
+  RVTEST_SATP(sv39) // Enable address translation.
   sfence.vma
 
   LI(x6, MENVCFG_ADUE)
@@ -86,7 +86,7 @@ PMP_Svadu_cg_PMP_pagetable_write_pmpcfg0:
   sfence.vma
 
   LI(x13, (va_data >> 30) << 30)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 34
   srli x6, x6, 34
   add x13, x13, x6
@@ -127,7 +127,7 @@ PMP_Svadu_cg_Abit_unset_pmpW_unset_write_u_test1_read_pte:
   sfence.vma
 
   LI(x13, (va_data >> 30) << 30)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 34
   srli x6, x6, 34
   add x13, x13, x6
@@ -168,7 +168,7 @@ PMP_Svadu_cg_Dbit_unset_pmpW_unset_write_u_test2_read_pte:
   sfence.vma
 
   LI(x13, (va_data >> 30) << 30)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 34
   srli x6, x6, 34
   add x13, x13, x6
@@ -220,7 +220,7 @@ PMP_Svadu_cg_Abit_unset_pmpW_unset_write_u_test3_read_pte:
   sfence.vma
 
   LI(x13, (va_data >> 21) << 21)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 43
   srli x6, x6, 43
   add x13, x13, x6
@@ -262,7 +262,7 @@ PMP_Svadu_cg_Abit_unset_pmpW_unset_write_u_test4_read_pte:
   sfence.vma
 
   LI(x13, (va_data >> 21) << 21)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 43
   srli x6, x6, 43
   add x13, x13, x6
@@ -304,7 +304,7 @@ PMP_Svadu_cg_Dbit_unset_pmpW_unset_write_u_test5_read_pte:
   sfence.vma
 
   LI(x13, (va_data >> 21) << 21)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 43
   srli x6, x6, 43
   add x13, x13, x6
@@ -357,7 +357,7 @@ PMP_Svadu_cg_Abit_unset_pmpW_unset_write_u_test6_read_pte:
   sfence.vma
 
   LI(x13, (va_data >> 12) << 12)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 52
   srli x6, x6, 52
   add x13, x13, x6
@@ -400,7 +400,7 @@ PMP_Svadu_cg_Abit_unset_pmpW_unset_write_u_test7_read_pte:
   sfence.vma
 
   LI(x13, (va_data >> 12) << 12)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 52
   srli x6, x6, 52
   add x13, x13, x6
@@ -443,7 +443,7 @@ PMP_Svadu_cg_Dbit_unset_pmpW_unset_write_u_test8_read_pte:
   sfence.vma
 
   LI(x13, (va_data >> 12) << 12)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 52
   srli x6, x6, 52
   add x13, x13, x6

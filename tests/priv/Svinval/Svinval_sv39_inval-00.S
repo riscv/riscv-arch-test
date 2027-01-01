@@ -36,68 +36,68 @@ RVTEST_BEGIN
 /////////////////////////////////
 
 // Identity map the test image, turn on translation and set every implemented satp.ASID bit
-  LA(x13, rvtest_code_begin)
+  RVTEST_VA(x13, rvtest_code_begin)
   srli x13, x13, 30
   slli x13, x13, 55
   srli x13, x13, 52
   LA(x15, rvtest_Sroot_pg_tbl)
   add x13, x13, x15
-  LA(x6, rvtest_code_begin)
+  RVTEST_PA(x6, rvtest_code_begin)
   srli x6, x6, 30
   slli x6, x6, 28
   LI(x15, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x6, x6, x15
   SREG x6, 0(x13)
-  LA(x13, rvtest_data_begin)
+  RVTEST_VA(x13, rvtest_data_begin)
   srli x13, x13, 30
   slli x13, x13, 55
   srli x13, x13, 52
   LA(x15, rvtest_Sroot_pg_tbl)
   add x13, x13, x15
-  LA(x6, rvtest_data_begin)
+  RVTEST_PA(x6, rvtest_data_begin)
   srli x6, x6, 30
   slli x6, x6, 28
   LI(x15, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x6, x6, x15
   SREG x6, 0(x13)
-  LA(x13, rvtest_sig_end)
+  RVTEST_VA(x13, rvtest_sig_end)
   srli x13, x13, 30
   slli x13, x13, 55
   srli x13, x13, 52
   LA(x15, rvtest_Sroot_pg_tbl)
   add x13, x13, x15
-  LA(x6, rvtest_sig_end)
+  RVTEST_PA(x6, rvtest_sig_end)
   srli x6, x6, 30
   slli x6, x6, 28
   LI(x15, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x6, x6, x15
   SREG x6, 0(x13)
+  RVTEST_PA(x13, rvtest_Sroot_pg_tbl)
   LI(x6, 0x8000000000000000)
-  LA(x13, rvtest_Sroot_pg_tbl)
   srli x13, x13, 12
   or x13, x13, x6
-  csrw satp, x13
+  RVTEST_SATP_WRITE(x13)
   LI(x15, SATP64_ASID)
   csrs satp, x15
   sfence.vma
 
 // Testcase: sinval.vma with rs1_x0_rs2_x0
   LA(x15, rvtest_Sroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x13, rvtest_slvl1_pg_tbl)
+  RVTEST_PA(x13, rvtest_slvl1_pg_tbl)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x9, PTE_V)
   or x13, x13, x9
   SREG x13, 0(x15)
   LA(x15, rvtest_slvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x13, rvtest_slvl0_pg_tbl)
+  RVTEST_PA(x13, rvtest_slvl0_pg_tbl)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x9, PTE_V)
   or x13, x13, x9
   SREG x13, 0(x15)
   LA(x15, rvtest_slvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x13, sinval_page_a)
+  RVTEST_PA(x13, sinval_page_a)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x9, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -109,7 +109,7 @@ RVTEST_BEGIN
   # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x14, Svinval_cg_cp_sinval_vma_rs1_x0_rs2_x0, Svinval_cg_cp_sinval_vma_rs1_x0_rs2_x0_str)
   LA(x15, rvtest_slvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x13, sinval_page_b)
+  RVTEST_PA(x13, sinval_page_b)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x9, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -126,21 +126,21 @@ Svinval_cg_cp_sinval_vma_rs1_x0_rs2_x0:
 
 // Testcase: sinval.vma with rs1_va_rs2_x0
   LA(x13, rvtest_Sroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x14, rvtest_slvl1_pg_tbl)
+  RVTEST_PA(x14, rvtest_slvl1_pg_tbl)
   srli x14, x14, 12
   slli x14, x14, 10
   LI(x8, PTE_V)
   or x14, x14, x8
   SREG x14, 0(x13)
   LA(x13, rvtest_slvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x14, rvtest_slvl0_pg_tbl)
+  RVTEST_PA(x14, rvtest_slvl0_pg_tbl)
   srli x14, x14, 12
   slli x14, x14, 10
   LI(x8, PTE_V)
   or x14, x14, x8
   SREG x14, 0(x13)
   LA(x13, rvtest_slvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x14, sinval_page_a)
+  RVTEST_PA(x14, sinval_page_a)
   srli x14, x14, 12
   slli x14, x14, 10
   LI(x8, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -152,7 +152,7 @@ Svinval_cg_cp_sinval_vma_rs1_x0_rs2_x0:
   # Check if x6 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x6, Svinval_cg_cp_sinval_vma_rs1_va_rs2_x0, Svinval_cg_cp_sinval_vma_rs1_va_rs2_x0_str)
   LA(x13, rvtest_slvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x14, sinval_page_b)
+  RVTEST_PA(x14, sinval_page_b)
   srli x14, x14, 12
   slli x14, x14, 10
   LI(x8, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -169,21 +169,21 @@ Svinval_cg_cp_sinval_vma_rs1_va_rs2_x0:
 
 // Testcase: sinval.vma with rs1_x0_rs2_asid
   LA(x9, rvtest_Sroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x13, rvtest_slvl1_pg_tbl)
+  RVTEST_PA(x13, rvtest_slvl1_pg_tbl)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x14, PTE_V)
   or x13, x13, x14
   SREG x13, 0(x9)
   LA(x9, rvtest_slvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x13, rvtest_slvl0_pg_tbl)
+  RVTEST_PA(x13, rvtest_slvl0_pg_tbl)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x14, PTE_V)
   or x13, x13, x14
   SREG x13, 0(x9)
   LA(x9, rvtest_slvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x13, sinval_page_a)
+  RVTEST_PA(x13, sinval_page_a)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x14, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -195,7 +195,7 @@ Svinval_cg_cp_sinval_vma_rs1_va_rs2_x0:
   # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x15, Svinval_cg_cp_sinval_vma_rs1_x0_rs2_asid, Svinval_cg_cp_sinval_vma_rs1_x0_rs2_asid_str)
   LA(x9, rvtest_slvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x13, sinval_page_b)
+  RVTEST_PA(x13, sinval_page_b)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x14, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -216,21 +216,21 @@ Svinval_cg_cp_sinval_vma_rs1_x0_rs2_asid:
 
 // Testcase: sinval.vma with rs1_va_rs2_asid
   LA(x9, rvtest_Sroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x14, rvtest_slvl1_pg_tbl)
+  RVTEST_PA(x14, rvtest_slvl1_pg_tbl)
   srli x14, x14, 12
   slli x14, x14, 10
   LI(x13, PTE_V)
   or x14, x14, x13
   SREG x14, 0(x9)
   LA(x9, rvtest_slvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x14, rvtest_slvl0_pg_tbl)
+  RVTEST_PA(x14, rvtest_slvl0_pg_tbl)
   srli x14, x14, 12
   slli x14, x14, 10
   LI(x13, PTE_V)
   or x14, x14, x13
   SREG x14, 0(x9)
   LA(x9, rvtest_slvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x14, sinval_page_a)
+  RVTEST_PA(x14, sinval_page_a)
   srli x14, x14, 12
   slli x14, x14, 10
   LI(x13, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -242,7 +242,7 @@ Svinval_cg_cp_sinval_vma_rs1_x0_rs2_asid:
   # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x15, Svinval_cg_cp_sinval_vma_rs1_va_rs2_asid, Svinval_cg_cp_sinval_vma_rs1_va_rs2_asid_str)
   LA(x9, rvtest_slvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x14, sinval_page_b)
+  RVTEST_PA(x14, sinval_page_b)
   srli x14, x14, 12
   slli x14, x14, 10
   LI(x13, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -263,21 +263,21 @@ Svinval_cg_cp_sinval_vma_rs1_va_rs2_asid:
 
 // Testcase: sinval.vma with rs1_va_rs2_asidmax
   LA(x9, rvtest_Sroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x6, rvtest_slvl1_pg_tbl)
+  RVTEST_PA(x6, rvtest_slvl1_pg_tbl)
   srli x6, x6, 12
   slli x6, x6, 10
   LI(x15, PTE_V)
   or x6, x6, x15
   SREG x6, 0(x9)
   LA(x9, rvtest_slvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x6, rvtest_slvl0_pg_tbl)
+  RVTEST_PA(x6, rvtest_slvl0_pg_tbl)
   srli x6, x6, 12
   slli x6, x6, 10
   LI(x15, PTE_V)
   or x6, x6, x15
   SREG x6, 0(x9)
   LA(x9, rvtest_slvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x6, sinval_page_a)
+  RVTEST_PA(x6, sinval_page_a)
   srli x6, x6, 12
   slli x6, x6, 10
   LI(x15, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -289,7 +289,7 @@ Svinval_cg_cp_sinval_vma_rs1_va_rs2_asid:
   # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x14, Svinval_cg_cp_sinval_vma_rs1_va_rs2_asidmax, Svinval_cg_cp_sinval_vma_rs1_va_rs2_asidmax_str)
   LA(x9, rvtest_slvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x6, sinval_page_b)
+  RVTEST_PA(x6, sinval_page_b)
   srli x6, x6, 12
   slli x6, x6, 10
   LI(x15, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -304,7 +304,7 @@ Svinval_cg_cp_sinval_vma_rs1_va_rs2_asidmax:
   # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x14, Svinval_cg_cp_sinval_vma_rs1_va_rs2_asidmax, Svinval_cg_cp_sinval_vma_rs1_va_rs2_asidmax_str)
 
-  csrw satp, zero
+  RVTEST_SATP_WRITE(x0)
   sfence.vma
 
 // Instantiate trap handlers and other epilog code, call RVMODEL_HALT at end of test

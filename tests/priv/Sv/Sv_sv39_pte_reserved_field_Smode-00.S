@@ -56,7 +56,7 @@ RVTEST_BEGIN
   LA(a0, Mtramptbl_sv)
   SAVE_AREA_SETUP(va_rvtest_code_begin, rvtest_code_begin, code, LEVEL2)
 
-  SATP_SETUP_RV64(sv39) // Enable address translation.
+  RVTEST_SATP(sv39) // Enable address translation.
   sfence.vma
 
   LI(x8, 0x800) // Test signature initialization
@@ -69,7 +69,7 @@ RVTEST_BEGIN
   sfence.vma
 
   LI(x15, (va_data >> 30) << 30)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 34
   srli x6, x6, 34
   add x15, x15, x6
@@ -105,7 +105,7 @@ Sv_add_feature_cg_cp_reserved_exec_fault_test1_exec:
   sfence.vma
 
   LI(x15, (va_data >> 30) << 30)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 34
   srli x6, x6, 34
   add x15, x15, x6
@@ -141,7 +141,7 @@ Sv_add_feature_cg_cp_reserved_exec_fault_test2_exec:
   sfence.vma
 
   LI(x15, (va_data >> 30) << 30)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 34
   srli x6, x6, 34
   add x15, x15, x6
@@ -177,7 +177,7 @@ Sv_add_feature_cg_cp_reserved_exec_fault_test3_exec:
   sfence.vma
 
   LI(x15, (va_data >> 30) << 30)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 34
   srli x6, x6, 34
   add x15, x15, x6
@@ -213,7 +213,7 @@ Sv_add_feature_cg_cp_reserved_exec_fault_test4_exec:
   sfence.vma
 
   LI(x15, (va_data >> 30) << 30)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 34
   srli x6, x6, 34
   add x15, x15, x6
@@ -249,7 +249,7 @@ Sv_add_feature_cg_cp_reserved_exec_fault_test5_exec:
   sfence.vma
 
   LI(x15, (va_data >> 30) << 30)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 34
   srli x6, x6, 34
   add x15, x15, x6
@@ -285,7 +285,7 @@ Sv_add_feature_cg_cp_reserved_exec_fault_test6_exec:
   sfence.vma
 
   LI(x15, (va_data >> 30) << 30)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 34
   srli x6, x6, 34
   add x15, x15, x6

@@ -56,7 +56,7 @@ RVTEST_BEGIN
   LA(a0, Mtramptbl_sv)
   SAVE_AREA_SETUP(va_rvtest_code_begin, rvtest_code_begin, code, LEVEL2)
 
-  SATP_SETUP_RV64(sv39) // Enable address translation.
+  RVTEST_SATP(sv39) // Enable address translation.
   sfence.vma
 
   LI(x13, 0x800) // Test signature initialization
@@ -71,7 +71,7 @@ RVTEST_BEGIN
   sfence.vma
 
   LI(x15, (va_data >> 12) << 12)
-  LA(x8, rvtest_data_1)
+  RVTEST_PA(x8, rvtest_data_1)
   slli x8, x8, 52
   srli x8, x8, 52
   add x15, x15, x8
@@ -112,7 +112,7 @@ Sv_vm_permissions_cg_cp_PTE_DAU_nleaf_exec_u_test1_exec:
   sfence.vma
 
   LI(x15, (va_data >> 12) << 12)
-  LA(x8, rvtest_data_1)
+  RVTEST_PA(x8, rvtest_data_1)
   slli x8, x8, 52
   srli x8, x8, 52
   add x15, x15, x8
@@ -153,7 +153,7 @@ Sv_vm_permissions_cg_cp_PTE_DAU_nleaf_exec_u_test2_exec:
   sfence.vma
 
   LI(x15, (va_data >> 12) << 12)
-  LA(x8, rvtest_data_1)
+  RVTEST_PA(x8, rvtest_data_1)
   slli x8, x8, 52
   srli x8, x8, 52
   add x15, x15, x8
@@ -194,7 +194,7 @@ Sv_vm_permissions_cg_cp_PTE_DAU_nleaf_exec_u_test3_exec:
   sfence.vma
 
   LI(x15, (va_data >> 12) << 12)
-  LA(x8, rvtest_data_1)
+  RVTEST_PA(x8, rvtest_data_1)
   slli x8, x8, 52
   srli x8, x8, 52
   add x15, x15, x8
@@ -235,7 +235,7 @@ Sv_vm_permissions_cg_cp_PTE_DAU_nleaf_exec_u_test4_exec:
   sfence.vma
 
   LI(x15, (va_data >> 12) << 12)
-  LA(x8, rvtest_data_1)
+  RVTEST_PA(x8, rvtest_data_1)
   slli x8, x8, 52
   srli x8, x8, 52
   add x15, x15, x8
@@ -276,7 +276,7 @@ Sv_vm_permissions_cg_cp_PTE_DAU_nleaf_exec_u_test5_exec:
   sfence.vma
 
   LI(x15, (va_data >> 12) << 12)
-  LA(x8, rvtest_data_1)
+  RVTEST_PA(x8, rvtest_data_1)
   slli x8, x8, 52
   srli x8, x8, 52
   add x15, x15, x8

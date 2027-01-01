@@ -54,7 +54,7 @@ RVTEST_BEGIN
   LA(a0, Mtramptbl_sv)
   SAVE_AREA_SETUP(va_rvtest_code_begin, rvtest_code_begin, code, LEVEL2)
 
-  SATP_SETUP_RV64(sv39) // Enable address translation.
+  RVTEST_SATP(sv39) // Enable address translation.
   sfence.vma
 
   LI(x13, 0x800) // Test signature initialization
@@ -67,7 +67,7 @@ RVTEST_BEGIN
   sfence.vma
 
   LI(x9, (va_data >> 30) << 30)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 34
   srli x15, x15, 34
   add x9, x9, x15
@@ -105,7 +105,7 @@ Sv_vm_permissions_cg_cp_upage_smode_sumset_noexec_s_test1_exec:
   sfence.vma
 
   LI(x9, (va_data >> 30) << 30)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 34
   srli x15, x15, 34
   add x9, x9, x15
@@ -143,7 +143,7 @@ Sv_vm_permissions_cg_cp_upage_smode_sumset_noexec_s_test2_exec:
   sfence.vma
 
   LI(x9, (va_data >> 30) << 30)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 34
   srli x15, x15, 34
   add x9, x9, x15
@@ -181,7 +181,7 @@ Sv_vm_permissions_cg_cp_upage_smode_sumset_noexec_s_test3_exec:
   sfence.vma
 
   LI(x9, (va_data >> 30) << 30)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 34
   srli x15, x15, 34
   add x9, x9, x15
@@ -219,7 +219,7 @@ Sv_vm_permissions_cg_cp_upage_smode_sumset_noexec_s_test4_exec:
   sfence.vma
 
   LI(x9, (va_data >> 30) << 30)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 34
   srli x15, x15, 34
   add x9, x9, x15
@@ -258,7 +258,7 @@ Sv_vm_permissions_cg_cp_upage_smode_sumset_noexec_s_test5_exec:
   sfence.vma
 
   LI(x9, (va_data >> 21) << 21)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 43
   srli x15, x15, 43
   add x9, x9, x15
@@ -297,7 +297,7 @@ Sv_vm_permissions_cg_cp_upage_smode_sumset_noexec_s_test6_exec:
   sfence.vma
 
   LI(x9, (va_data >> 21) << 21)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 43
   srli x15, x15, 43
   add x9, x9, x15
@@ -336,7 +336,7 @@ Sv_vm_permissions_cg_cp_upage_smode_sumset_noexec_s_test7_exec:
   sfence.vma
 
   LI(x9, (va_data >> 21) << 21)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 43
   srli x15, x15, 43
   add x9, x9, x15
@@ -375,7 +375,7 @@ Sv_vm_permissions_cg_cp_upage_smode_sumset_noexec_s_test8_exec:
   sfence.vma
 
   LI(x9, (va_data >> 21) << 21)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 43
   srli x15, x15, 43
   add x9, x9, x15
@@ -414,7 +414,7 @@ Sv_vm_permissions_cg_cp_upage_smode_sumset_noexec_s_test9_exec:
   sfence.vma
 
   LI(x9, (va_data >> 21) << 21)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 43
   srli x15, x15, 43
   add x9, x9, x15
@@ -454,7 +454,7 @@ Sv_vm_permissions_cg_cp_upage_smode_sumset_noexec_s_test10_exec:
   sfence.vma
 
   LI(x9, (va_data >> 12) << 12)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 52
   srli x15, x15, 52
   add x9, x9, x15
@@ -494,7 +494,7 @@ Sv_vm_permissions_cg_cp_upage_smode_sumset_noexec_s_test11_exec:
   sfence.vma
 
   LI(x9, (va_data >> 12) << 12)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 52
   srli x15, x15, 52
   add x9, x9, x15
@@ -534,7 +534,7 @@ Sv_vm_permissions_cg_cp_upage_smode_sumset_noexec_s_test12_exec:
   sfence.vma
 
   LI(x9, (va_data >> 12) << 12)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 52
   srli x15, x15, 52
   add x9, x9, x15
@@ -574,7 +574,7 @@ Sv_vm_permissions_cg_cp_upage_smode_sumset_noexec_s_test13_exec:
   sfence.vma
 
   LI(x9, (va_data >> 12) << 12)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 52
   srli x15, x15, 52
   add x9, x9, x15
@@ -614,7 +614,7 @@ Sv_vm_permissions_cg_cp_upage_smode_sumset_noexec_s_test14_exec:
   sfence.vma
 
   LI(x9, (va_data >> 12) << 12)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 52
   srli x15, x15, 52
   add x9, x9, x15

@@ -73,7 +73,7 @@ RVTEST_BEGIN
   LA(a0, Mtramptbl_sv)
   SAVE_AREA_SETUP(va_rvtest_code_begin, rvtest_code_begin, code, LEVEL2)
 
-  SATP_SETUP_RV64(sv39) // Enable address translation.
+  RVTEST_SATP(sv39) // Enable address translation.
   sfence.vma
 
   LI(x8, 0x800) // Test signature initialization
@@ -89,7 +89,7 @@ PMP_Sv_cg_PMP0_PA_pmpcfg0_rx:
   sfence.vma
 
   LI(x13, (va_data >> 30) << 30)
-  LA(x14, rvtest_data_1)
+  RVTEST_PA(x14, rvtest_data_1)
   slli x14, x14, 34
   srli x14, x14, 34
   add x13, x13, x14
@@ -126,7 +126,7 @@ PMP_Sv_cg_pmp0_PA_noexec_u_test1_exec:
   sfence.vma
 
   LI(x13, (va_data >> 21) << 21)
-  LA(x14, rvtest_data_1)
+  RVTEST_PA(x14, rvtest_data_1)
   slli x14, x14, 43
   srli x14, x14, 43
   add x13, x13, x14
@@ -164,7 +164,7 @@ PMP_Sv_cg_pmp0_PA_noexec_u_test2_exec:
   sfence.vma
 
   LI(x13, (va_data >> 12) << 12)
-  LA(x14, rvtest_data_1)
+  RVTEST_PA(x14, rvtest_data_1)
   slli x14, x14, 52
   srli x14, x14, 52
   add x13, x13, x14
@@ -206,7 +206,7 @@ PMP_Sv_cg_PMP0_PA_pmpcfg0_rw:
   sfence.vma
 
   LI(x13, (va_data >> 30) << 30)
-  LA(x14, rvtest_data_1)
+  RVTEST_PA(x14, rvtest_data_1)
   slli x14, x14, 34
   srli x14, x14, 34
   add x13, x13, x14
@@ -243,7 +243,7 @@ PMP_Sv_cg_pmp0_PA_noexec_u_test4_exec:
   sfence.vma
 
   LI(x13, (va_data >> 21) << 21)
-  LA(x14, rvtest_data_1)
+  RVTEST_PA(x14, rvtest_data_1)
   slli x14, x14, 43
   srli x14, x14, 43
   add x13, x13, x14
@@ -281,7 +281,7 @@ PMP_Sv_cg_pmp0_PA_noexec_u_test5_exec:
   sfence.vma
 
   LI(x13, (va_data >> 12) << 12)
-  LA(x14, rvtest_data_1)
+  RVTEST_PA(x14, rvtest_data_1)
   slli x14, x14, 52
   srli x14, x14, 52
   add x13, x13, x14
@@ -323,7 +323,7 @@ PMP_Sv_cg_PMP0_PA_pmpcfg0_x:
   sfence.vma
 
   LI(x13, (va_data >> 30) << 30)
-  LA(x14, rvtest_data_1)
+  RVTEST_PA(x14, rvtest_data_1)
   slli x14, x14, 34
   srli x14, x14, 34
   add x13, x13, x14
@@ -360,7 +360,7 @@ PMP_Sv_cg_pmp0_PA_noexec_u_test7_exec:
   sfence.vma
 
   LI(x13, (va_data >> 21) << 21)
-  LA(x14, rvtest_data_1)
+  RVTEST_PA(x14, rvtest_data_1)
   slli x14, x14, 43
   srli x14, x14, 43
   add x13, x13, x14
@@ -398,7 +398,7 @@ PMP_Sv_cg_pmp0_PA_noexec_u_test8_exec:
   sfence.vma
 
   LI(x13, (va_data >> 12) << 12)
-  LA(x14, rvtest_data_1)
+  RVTEST_PA(x14, rvtest_data_1)
   slli x14, x14, 52
   srli x14, x14, 52
   add x13, x13, x14

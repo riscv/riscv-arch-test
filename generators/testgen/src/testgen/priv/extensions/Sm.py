@@ -54,6 +54,7 @@ from testgen.priv.extensions.ZicntrCommon import (
     instret_interrupt_tests,
     instret_retire_tests,
 )
+from testgen.priv.extensions.ZpmCommon import BARE_PMLEN16_REACHABLE
 from testgen.priv.registry import add_priv_test_generator
 
 # Address CSRs that must hold every valid virtual address: {csr: (held-low mask, {bit: gate define})}
@@ -591,6 +592,9 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
     csr_mcountinhibit = ("mcountinhibit", 0b111)
     csr_menvcfg = ("menvcfg", menvcfg_mask)
     csr_mseccfg = ("mseccfg", mseccfg_mask)
+    # These tests set mseccfg.PMM = 11 while M-mode accesses memory
+    pmlen16_unreachable = f"defined(UDB_SUPPORTED_PMLEN_SMMPM_16) && !{BARE_PMLEN16_REACHABLE}"
+    mseccfg_guard = f"#if defined(MSECCFG_SUPPORTED) && !({pmlen16_unreachable})"
     # RV32-only high CSRs
     csr_mstatush = ("mstatush", (mstatus_mask >> 32) & 0x7FFFFFFF)  # SD not in bit 31 of mstatush
     csr_menvcfgh = ("menvcfgh", menvcfg_mask >> 32)
@@ -632,7 +636,7 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
     tc.code.extend(csr_access_test(test_data, csr_menvcfg, covergroup, coverpoint_masked, maskedwrites=True))
     tc.code.append("#endif")
 
-    tc.code.append("\n#ifdef MSECCFG_SUPPORTED")
+    tc.code.append(f"\n{mseccfg_guard}")
     tc.code.extend(csr_access_test(test_data, csr_mseccfg, covergroup, coverpoint_masked, maskedwrites=True))
     tc.code.append("#endif")
 
@@ -755,7 +759,7 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
     )
     tc.code.append("#endif")
 
-    tc.code.append("\n#ifdef MSECCFG_SUPPORTED")
+    tc.code.append(f"\n{mseccfg_guard}")
     warl_fields = [("pmm", 32, 2, 0b01)]
     tc.code.extend(
         csr_walk_test(test_data, csr_mseccfg, covergroup, coverpoint_masked, warl_fields=warl_fields, maskedwrites=True)

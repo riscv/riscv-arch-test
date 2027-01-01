@@ -48,7 +48,7 @@ XWR_PERMS = {
 _IMAGE_PERMS = "PTE_D | PTE_A | PTE_R | PTE_W | PTE_X | PTE_V"
 
 # Turn translation off from S- or M-mode.
-SATP_OFF = ["csrw satp, x0", "sfence.vma"]
+SATP_OFF = ["RVTEST_SATP_WRITE(x0)", "sfence.vma"]
 
 SsamoswapWidth = Literal["w", "d"]
 SSAMOSWAP_WIDTHS: tuple[SsamoswapWidth, ...] = ("w", "d")
@@ -245,13 +245,12 @@ def enable_translation(test_data: TestData, *, mode: Literal["M", "S", "U"]) -> 
     ``mode`` is the privilege mode this runs in.
     """
     satp_reg, mode_reg = test_data.int_regs.get_registers(2)
-    write = f"csrw satp, x{satp_reg}"
     lines = [
-        f"LA(x{satp_reg}, rvtest_Sroot_pg_tbl)",
+        f"RVTEST_PA(x{satp_reg}, rvtest_Sroot_pg_tbl)",
         f"srli x{satp_reg}, x{satp_reg}, 12",
         f"LI(x{mode_reg}, ZICFISS_SATP_MODE)",
         f"or x{satp_reg}, x{satp_reg}, x{mode_reg}",
-        tsbi_call(write) if mode == "U" else write,
+        tsbi_call(f"csrw satp, x{satp_reg}") if mode == "U" else f"RVTEST_SATP_WRITE(x{satp_reg})",
     ]
     test_data.int_regs.return_registers([satp_reg, mode_reg])
     return lines
@@ -339,7 +338,11 @@ def _identity_map(test_data: TestData) -> list[str]:
     pte, entry = test_data.int_regs.get_registers(2)
     lines = [
         "# identity superpage for code+data",
+        "#ifdef RVMODEL_VA_OFFSET",
+        f"RVTEST_PA(x{pte}, rvtest_code_begin)",
+        "#else",
         f"auipc x{pte}, 0",
+        "#endif",
         f"srli x{pte}, x{pte}, ZICFISS_ROOT_SHIFT",
         f"slli x{pte}, x{pte}, ZICFISS_ROOT_SHIFT",
         f"srli x{pte}, x{pte}, 12",
@@ -367,23 +370,23 @@ def _umode_image_map(test_data: TestData) -> list[str]:
         f"LA(x{tmp}, rvtest_uimg_mapped)",
         f"LREG x{tmp}, 0(x{tmp})",
         f"bnez x{tmp}, 2f",
-        f"LA(x{page}, rvtest_code_begin)",
+        f"RVTEST_PA(x{page}, rvtest_code_begin)",
         f"srli x{page}, x{page}, 12",
         f"slli x{page}, x{page}, 12",
         "1:",
-        f"LA(x{tmp}, _end)",
+        f"RVTEST_PA(x{tmp}, _end)",
         f"bgeu x{page}, x{tmp}, 2f",
-        f"LA(x{tmp}, rvtest_code_begin)",
+        f"RVTEST_PA(x{tmp}, rvtest_code_begin)",
         f"xor x{tmp}, x{tmp}, x{page}",
         f"srli x{tmp}, x{tmp}, ZICFISS_LEAF_SPAN",
         f"bnez x{tmp}, 2f          # past what the leaf table maps",
         f"srli x{pte}, x{page}, 12",
         f"slli x{pte}, x{pte}, 10",
         f"ori x{pte}, x{pte}, ({_IMAGE_PERMS})",
-        f"LA(x{tmp}, rvtest_code_end)",
+        f"RVTEST_PA(x{tmp}, rvtest_code_end)",
         f"bltu x{page}, x{tmp}, 3f   # the test body: user",
         "# The S-mode save area ends at rvtest_data_begin, so its page stays supervisor-only.",
-        f"LA(x{tmp}, rvtest_data_begin + 0xFFF)",
+        f"RVTEST_PA(x{tmp}, rvtest_data_begin + 0xFFF)",
         f"srli x{tmp}, x{tmp}, 12",
         f"slli x{tmp}, x{tmp}, 12",
         f"bltu x{page}, x{tmp}, 4f   # trap handlers and save areas: supervisor only",
@@ -401,15 +404,15 @@ def _umode_image_map(test_data: TestData) -> list[str]:
         "j 1b",
         "2:",
         "#ifdef SV39_SUPPORTED",
-        f"LA(x{pte}, rvtest_uimg_lvl0_pg_tbl)",
+        f"RVTEST_PA(x{pte}, rvtest_uimg_lvl0_pg_tbl)",
         f"srli x{pte}, x{pte}, 12",
         f"slli x{pte}, x{pte}, 10",
         f"ori x{pte}, x{pte}, PTE_V",
         *_table_entry(test_data, "rvtest_uimg_lvl1_pg_tbl", "ZICFISS_LEAF_SPAN", entry),
         f"SREG x{pte}, 0(x{entry})",
-        f"LA(x{pte}, rvtest_uimg_lvl1_pg_tbl)",
+        f"RVTEST_PA(x{pte}, rvtest_uimg_lvl1_pg_tbl)",
         "#else",
-        f"LA(x{pte}, rvtest_uimg_lvl0_pg_tbl)",
+        f"RVTEST_PA(x{pte}, rvtest_uimg_lvl0_pg_tbl)",
         "#endif",
         f"srli x{pte}, x{pte}, 12",
         f"slli x{pte}, x{pte}, 10",

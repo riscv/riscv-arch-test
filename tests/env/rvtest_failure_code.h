@@ -496,6 +496,30 @@
     #endif // RVTEST_VECTOR
 
     failedtest_saveresults:
+    #if defined(RVMODEL_VA_OFFSET) && defined(STANDARD_SM_SUPPORTED)
+        # The pointers after the jal are physical addresses. Unless this code already runs at its
+        # physical address, go to M-mode and move the return address, scratch base and saved x2.
+        la x6, failedtest_saveresults
+        sub x5, x5, x6
+        srli x6, x6, 39
+        LI_FIXED_LEN(x7, RVMODEL_VA_OFFSET >> 39)
+        beq x6, x7, 1f
+        # The return address is moved out of a code alias only if it is in the code region: extend that over this code
+        la x6, _end
+        la x7, rvtest_code_begin
+        sub x6, x6, x7
+        la x7, Mtramptbl_sv
+        SREG x6, code_seg_siz(x7)
+        RVTEST_TSBI_GOTO_MMODE
+        la DEFAULT_TEMP_REG, begin_failure_scratch
+        LREG x6, 16(DEFAULT_TEMP_REG)
+        LI_FIXED_LEN(x7, RVMODEL_VA_OFFSET)
+        RVTEST_SET_VIEW x6, x7
+        SREG x6, 16(DEFAULT_TEMP_REG)
+    1:
+        la x6, failedtest_saveresults
+        add x5, x5, x6
+    #endif
         # Dispatch based on failure type
         lw x9, failure_type
 #if defined(F_SUPPORTED) || defined(ZFINX_SUPPORTED)

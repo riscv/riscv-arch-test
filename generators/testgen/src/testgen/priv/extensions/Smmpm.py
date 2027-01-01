@@ -18,6 +18,7 @@ from testgen.priv.extensions.ZpmCommon import (
     generate_instruction_sweep_tests,
     generate_mprv_mpp_m_tests,
     mprv_data_section,
+    pmlen_guard,
     set_mxr,
     set_pmm_field,
 )
@@ -65,7 +66,8 @@ def _smmpm_sweep(test_data: TestData, pmm: int) -> list[TestChunk]:
                 ]
             )
         lines.extend(set_pmm_field("mseccfg", 0b00, 0, test_data))
-        tc.code = lines
+        guard = pmlen_guard("bare", pmlen)
+        tc.code = [guard, *lines, "#endif"] if guard else lines
         chunks.append(test_data.end_test_chunk())
     return chunks
 

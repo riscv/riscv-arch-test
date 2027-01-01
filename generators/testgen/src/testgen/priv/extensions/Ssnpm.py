@@ -29,6 +29,7 @@ from testgen.priv.extensions.ZpmCommon import (
     generate_zicfiss_tests,
     map_pm_hi_page,
     mprv_data_section,
+    pmlen_guard,
     satp_clear,
     satp_setup,
     set_mxr,
@@ -114,9 +115,9 @@ def _ssnpm_chunk(
 
     The edge-case file carries the probes that are not part of the instruction sweep.
     """
-    guard, is_bare = MODE_GUARDS[mode], mode == "bare"
+    guard, is_bare = pmlen_guard(mode, pmlen), mode == "bare"
     prefix = f"{label}_{mode}"
-    lines = [] if not guard else [f"#ifdef {guard}"]
+    lines = [guard] if guard else []
     lines.extend(
         [
             ".p2align 12",
@@ -207,7 +208,7 @@ def _ssnpm_chunk(
         lines.extend([*set_sse("senvcfg", False, test_data), *set_sse("menvcfg", False, test_data, tsbi=True)])
     lines.extend([".p2align 12", "pm_utext_end:"])
     if guard:
-        lines.append(f"#endif // {guard}")
+        lines.append("#endif")
     return lines
 
 

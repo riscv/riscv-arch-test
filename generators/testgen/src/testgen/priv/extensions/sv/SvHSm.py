@@ -94,9 +94,12 @@ def mprv_access(
         f"LI(x{data}, {0x100 + test_data.test_count:#x})",
     ]
     for op in ops:
+        guest = op.startswith("h") or (mprv and mpv and mpp != "MSTATUS_MPP")
+        address = f"RVTEST_GPA(x{va_reg}, x{reg}, {va})" if guest else f"LA(x{va_reg}, {va})"
         label = test_data.add_testcase(f"{name}_{op}", coverpoint, MPRV_CG)
         lines.extend(
             [
+                *(["#ifdef RVMODEL_VA_OFFSET", address, "#endif"] if va_is_label else []),
                 *([f"LI(x{data}, -1)"] if op in LOADS else []),
                 *arm,
                 label,

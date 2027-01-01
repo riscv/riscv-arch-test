@@ -73,7 +73,7 @@ RVTEST_BEGIN
   LA(a0, Mtramptbl_sv)
   SAVE_AREA_SETUP(va_rvtest_code_begin, rvtest_code_begin, code, LEVEL1)
 
-  SATP_SETUP_SV32 // Enable address translation.
+  RVTEST_SATP(sv32) // Enable address translation.
   sfence.vma
 
   LI(x9, 0x800) // Test signature initialization
@@ -89,7 +89,7 @@ PMP_Sv_cg_PMP0_PA_pmpcfg0_rx:
   sfence.vma
 
   LI(x8, (va_data >> 22) << 22)
-  LA(x14, rvtest_data_1)
+  RVTEST_PA(x14, rvtest_data_1)
   slli x14, x14, 10
   srli x14, x14, 10
   add x8, x8, x14
@@ -164,7 +164,7 @@ PMP_Sv_cg_PMP0_PA_pmpcfg0_rw:
   sfence.vma
 
   LI(x8, (va_data >> 22) << 22)
-  LA(x14, rvtest_data_1)
+  RVTEST_PA(x14, rvtest_data_1)
   slli x14, x14, 10
   srli x14, x14, 10
   add x8, x8, x14
@@ -239,7 +239,7 @@ PMP_Sv_cg_PMP0_PA_pmpcfg0_x:
   sfence.vma
 
   LI(x8, (va_data >> 22) << 22)
-  LA(x14, rvtest_data_1)
+  RVTEST_PA(x14, rvtest_data_1)
   slli x14, x14, 10
   srli x14, x14, 10
   add x8, x8, x14

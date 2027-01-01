@@ -149,10 +149,10 @@ LRSC_SIG_KEY = 0x5A5A5A5A  # xor'd into recorded lr/sc words so none equals 0 or
 # cp_tdata2_translate: (name, XLEN, VA width, satp setup, superpage PTE macro, root level, alias VA, superpage shift).
 # The alias is the last root slot, so it is a negative (sign-extended) VA and never the boot identity map's slot.
 _XLATE_MODES = (
-    ("sv39", 64, 39, "SATP_SETUP_RV64(sv39)", "SUPERPAGE_PTE_SETUP_SV39", "LEVEL2", 0xFFFFFFFFC0000000, 30),
-    ("sv48", 64, 48, "SATP_SETUP_RV64(sv48)", "SUPERPAGE_PTE_SETUP_SV48", "LEVEL3", 0xFFFFFF8000000000, 39),
-    ("sv57", 64, 57, "SATP_SETUP_RV64(sv57)", "SUPERPAGE_PTE_SETUP_SV57", "LEVEL4", 0xFFFF000000000000, 48),
-    ("sv32", 32, 32, "SATP_SETUP_SV32", "SUPERPAGE_PTE_SETUP_SV32", "LEVEL1", 0xFFC00000, 22),
+    ("sv39", 64, 39, "RVTEST_SATP(sv39)", "SUPERPAGE_PTE_SETUP_SV39", "LEVEL2", 0xFFFFFFFFC0000000, 30),
+    ("sv48", 64, 48, "RVTEST_SATP(sv48)", "SUPERPAGE_PTE_SETUP_SV48", "LEVEL3", 0xFFFFFF8000000000, 39),
+    ("sv57", 64, 57, "RVTEST_SATP(sv57)", "SUPERPAGE_PTE_SETUP_SV57", "LEVEL4", 0xFFFF000000000000, 48),
+    ("sv32", 32, 32, "RVTEST_SATP(sv32)", "SUPERPAGE_PTE_SETUP_SV32", "LEVEL1", 0xFFC00000, 22),
 )
 _PTE_SPAGE = "PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V"
 _PTE_UPAGE = "PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V"
@@ -505,7 +505,7 @@ def pf_mode_arm(mode: str) -> list[str]:
             f"SAVE_AREA_SETUP(0x{VA2_TARGET_RV64:x}, rvtest_code_begin, code, LEVEL2)",
         ]
     lines += [
-        "SATP_SETUP_RV64(sv39)",
+        "RVTEST_SATP(sv39)",
         "sfence.vma",
         "#endif",
         "#else",
@@ -518,7 +518,7 @@ def pf_mode_arm(mode: str) -> list[str]:
             "LA(a0, Mtramptbl_sv)",
             f"SAVE_AREA_SETUP(0x{VA2_TARGET_RV32:x}, rvtest_code_begin, code, LEVEL1)",
         ]
-    lines += ["SATP_SETUP_SV32", "sfence.vma", "#endif", "#endif"]
+    lines += ["RVTEST_SATP(sv32)", "sfence.vma", "#endif", "#endif"]
     if mode == "U":
         lines.append("RVTEST_TSBI_GOTO_UMODE")
     lines.append("#endif // paging")
@@ -533,7 +533,7 @@ def pf_mode_disarm(mode: str) -> list[str]:
     lines = [f"\n# pf_mode_disarm: clear page tables for {mode}-mode", _PAGING_GUARD]
     if mode == "U":
         lines.append("RVTEST_TSBI_GOTO_SMODE")
-    lines.extend(["csrwi satp, 0", "sfence.vma"])
+    lines.extend(["RVTEST_SATP_WRITE(x0)", "sfence.vma"])
     if mode == "U":
         lines.extend(
             [
@@ -1872,7 +1872,7 @@ def _generate_address_matches_tests(test_data: TestData, mode: str) -> list[Test
             lines.extend(["#endif // UDB_SDTRIG_MCONTROL6_XSL_WRITABLE"] * len(_xsl_ifdefs(0b100)))
             lines.append(f"#endif // UDB_SDTRIG_MCONTROL6_SUPPORTED_TRIGGERS_{trig_num}")
         if guards:
-            lines.extend(["csrw satp, x0 # back to Bare", "sfence.vma", "#endif", "#endif"])
+            lines.extend(["RVTEST_SATP_WRITE(x0) # back to Bare", "sfence.vma", "#endif", "#endif"])
 
     ######################################
     coverpoint = "cp_tdata2_translate_exec"
@@ -1912,7 +1912,7 @@ def _generate_address_matches_tests(test_data: TestData, mode: str) -> list[Test
                 f"{pte_macro}(sdtrig_xlate_target, ({_PTE_SPAGE}), 0x{alias:x}, {level})",
                 satp_setup,
                 "sfence.vma",
-                f"LA(x{pa_reg}, sdtrig_xlate_target) # PA, and its identity-mapped VA",
+                f"RVTEST_PA(x{pa_reg}, sdtrig_xlate_target)",
                 f"LI(x{temp_reg}, 0x{(1 << shift) - 1:x})",
                 f"and x{va_reg}, x{pa_reg}, x{temp_reg} # offset in the superpage",
                 f"LI(x{temp_reg}, 0x{alias:x})",
@@ -1939,7 +1939,7 @@ def _generate_address_matches_tests(test_data: TestData, mode: str) -> list[Test
             lines.append(f"#endif // UDB_SDTRIG_MCONTROL6_SUPPORTED_TRIGGERS_{trig_num}")
         lines.extend(
             [
-                "csrw satp, x0 # back to Bare",
+                "RVTEST_SATP_WRITE(x0) # back to Bare",
                 "sfence.vma",
                 f"LA(x{temp_reg}, rvtest_Sroot_pg_tbl)",
                 f"LI(x{cfg_reg}, 0x{slot:x})",
@@ -4463,13 +4463,13 @@ def _generate_textra_tests(test_data: TestData, mode: str) -> list[TestChunk]:
         lines.extend(_global_ie(mode, True))
         lines.extend(
             [
-                f"LA(x{temp_reg}, rvtest_Sroot_pg_tbl)",
+                f"RVTEST_PA(x{temp_reg}, rvtest_Sroot_pg_tbl)",
                 f"srli x{temp_reg}, x{temp_reg}, 12 # root PPN",
                 *_xlen_li_expr(
                     data_reg, f"SATP32_MODE | ({_ASID_X} << 22)", f"(SATP_MODE_SV39 << 60) | ({_ASID_X} << 44)"
                 ),
                 f"or x{temp_reg}, x{temp_reg}, x{data_reg}",
-                f"csrw satp, x{temp_reg} # satp.ASID = X",
+                f"RVTEST_SATP_WRITE(x{temp_reg}) # satp.ASID = X",
                 *(["sfence.vma"] if mode == "S" else []),
             ]
         )
@@ -4494,7 +4494,7 @@ def _generate_textra_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                         tdata3,
                     )
                 lines.extend(per_type(trig_num, trig_type, body))
-        lines.extend(["csrw satp, x0 # back to Bare", "sfence.vma"])
+        lines.extend(["RVTEST_SATP_WRITE(x0) # back to Bare", "sfence.vma"])
         lines.extend(_global_ie(mode, False))
         lines.append("#endif // SV39_SUPPORTED / SV32_SUPPORTED")
         lines.append("#endif // S_SUPPORTED && UDB_SDTRIG_TEXTRA_SSELECT_ASID_MATCH")

@@ -55,7 +55,7 @@ RVTEST_BEGIN
   LA(a0, Mtramptbl_sv)
   SAVE_AREA_SETUP(va_rvtest_code_begin, rvtest_code_begin, code, LEVEL4)
 
-  SATP_SETUP_RV64(sv57) // Enable address translation.
+  RVTEST_SATP(sv57) // Enable address translation.
   sfence.vma
 
   LI(x14, MENVCFG_ADUE)
@@ -72,7 +72,7 @@ RVTEST_BEGIN
   PTE_SETUP_SV57(rvtest_data_1, (PTE_X | PTE_W | PTE_R | PTE_V), va_misaligned, LEVEL1)
 
   LI(x15, (va_misaligned >> 21) << 21)
-  LA(x14, rvtest_data_1)
+  RVTEST_PA(x14, rvtest_data_1)
   slli x14, x14, 43
   srli x14, x14, 43
   add x15, x15, x14
@@ -119,7 +119,7 @@ Svadu_cg_cp_ad_fault_no_update_test1_read_pte:
   PTE_SETUP_SV57(rvtest_data_1, (PTE_X | PTE_W | PTE_R | PTE_V), va_misaligned, LEVEL2)
 
   LI(x15, (va_misaligned >> 30) << 30)
-  LA(x14, rvtest_data_1)
+  RVTEST_PA(x14, rvtest_data_1)
   slli x14, x14, 34
   srli x14, x14, 34
   add x15, x15, x14
@@ -165,7 +165,7 @@ Svadu_cg_cp_ad_fault_no_update_test2_read_pte:
   PTE_SETUP_SV57(rvtest_data_1, (PTE_X | PTE_W | PTE_R | PTE_V), va_misaligned, LEVEL3)
 
   LI(x15, (va_misaligned >> 39) << 39)
-  LA(x14, rvtest_data_1)
+  RVTEST_PA(x14, rvtest_data_1)
   slli x14, x14, 25
   srli x14, x14, 25
   add x15, x15, x14
@@ -210,7 +210,7 @@ Svadu_cg_cp_ad_fault_no_update_test3_read_pte:
   PTE_SETUP_SV57(rvtest_data_1, (PTE_X | PTE_W | PTE_R | PTE_V), va_misaligned, LEVEL4)
 
   LI(x15, (va_misaligned >> 48) << 48)
-  LA(x14, rvtest_data_1)
+  RVTEST_PA(x14, rvtest_data_1)
   slli x14, x14, 16
   srli x14, x14, 16
   add x15, x15, x14
@@ -259,7 +259,7 @@ Svadu_cg_cp_ad_fault_no_update_test4_read_pte:
   PTE_SETUP_SV57(rvtest_data_1, (PTE_U | PTE_X | PTE_W | PTE_R | PTE_V), va_data, LEVEL0)
 
   LI(x15, (va_data >> 12) << 12)
-  LA(x14, rvtest_data_1)
+  RVTEST_PA(x14, rvtest_data_1)
   slli x14, x14, 52
   srli x14, x14, 52
   add x15, x15, x14
@@ -308,7 +308,7 @@ Svadu_cg_cp_ad_fault_no_update_test5_read_pte:
   PTE_SETUP_SV57(rvtest_data_1, (PTE_X | PTE_W | PTE_V), va_data, LEVEL0)
 
   LI(x15, (va_data >> 12) << 12)
-  LA(x14, rvtest_data_1)
+  RVTEST_PA(x14, rvtest_data_1)
   slli x14, x14, 52
   srli x14, x14, 52
   add x15, x15, x14
@@ -357,7 +357,7 @@ Svadu_cg_cp_ad_fault_no_update_test6_read_pte:
   PTE_SETUP_SV57(rvtest_data_1, ((1 << 54) | PTE_X | PTE_W | PTE_R | PTE_V), va_data, LEVEL0)
 
   LI(x15, (va_data >> 12) << 12)
-  LA(x14, rvtest_data_1)
+  RVTEST_PA(x14, rvtest_data_1)
   slli x14, x14, 52
   srli x14, x14, 52
   add x15, x15, x14
@@ -406,7 +406,7 @@ Svadu_cg_cp_ad_fault_no_update_test7_read_pte:
   PTE_SETUP_SV57(rvtest_data_1, ((3 << 61) | PTE_X | PTE_W | PTE_R | PTE_V), va_data, LEVEL0)
 
   LI(x15, (va_data >> 12) << 12)
-  LA(x14, rvtest_data_1)
+  RVTEST_PA(x14, rvtest_data_1)
   slli x14, x14, 52
   srli x14, x14, 52
   add x15, x15, x14
@@ -455,7 +455,7 @@ Svadu_cg_cp_ad_fault_no_update_test8_read_pte:
   PTE_SETUP_SV57(rvtest_data_1, ((1 << 63) | PTE_X | PTE_W | PTE_R | PTE_V), va_data, LEVEL0)
 
   LI(x15, (va_data >> 12) << 12)
-  LA(x14, rvtest_data_1)
+  RVTEST_PA(x14, rvtest_data_1)
   slli x14, x14, 52
   srli x14, x14, 52
   add x15, x15, x14
@@ -503,7 +503,7 @@ Svadu_cg_cp_ad_fault_no_update_test9_read_pte:
   SUPERPAGE_PTE_SETUP_SV57(rvtest_data_1, ((1 << 63) | (1 << 13) | PTE_X | PTE_W | PTE_R | PTE_V), va_data, LEVEL1)
 
   LI(x15, (va_data >> 21) << 21)
-  LA(x14, rvtest_data_1)
+  RVTEST_PA(x14, rvtest_data_1)
   slli x14, x14, 43
   srli x14, x14, 43
   add x15, x15, x14
@@ -550,7 +550,7 @@ Svadu_cg_cp_ad_fault_no_update_test10_read_pte:
   SUPERPAGE_PTE_SETUP_SV57(rvtest_data_1, ((1 << 63) | (1 << 13) | PTE_X | PTE_W | PTE_R | PTE_V), va_data, LEVEL2)
 
   LI(x15, (va_data >> 30) << 30)
-  LA(x14, rvtest_data_1)
+  RVTEST_PA(x14, rvtest_data_1)
   slli x14, x14, 34
   srli x14, x14, 34
   add x15, x15, x14
@@ -596,7 +596,7 @@ Svadu_cg_cp_ad_fault_no_update_test11_read_pte:
   SUPERPAGE_PTE_SETUP_SV57(rvtest_data_1, ((1 << 63) | (1 << 13) | PTE_X | PTE_W | PTE_R | PTE_V), va_data, LEVEL3)
 
   LI(x15, (va_data >> 39) << 39)
-  LA(x14, rvtest_data_1)
+  RVTEST_PA(x14, rvtest_data_1)
   slli x14, x14, 25
   srli x14, x14, 25
   add x15, x15, x14
@@ -641,7 +641,7 @@ Svadu_cg_cp_ad_fault_no_update_test12_read_pte:
   SUPERPAGE_PTE_SETUP_SV57(rvtest_data_1, ((1 << 63) | (1 << 13) | PTE_X | PTE_W | PTE_R | PTE_V), va_data, LEVEL4)
 
   LI(x15, (va_data >> 48) << 48)
-  LA(x14, rvtest_data_1)
+  RVTEST_PA(x14, rvtest_data_1)
   slli x14, x14, 16
   srli x14, x14, 16
   add x15, x15, x14

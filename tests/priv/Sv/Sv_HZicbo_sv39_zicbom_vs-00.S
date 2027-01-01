@@ -39,38 +39,40 @@ RVTEST_BEGIN
   csrs henvcfg, x9
   LI(x9, SENVCFG_CBIE | SENVCFG_CBCFE | SENVCFG_CBZE)
   csrs senvcfg, x9
+// Set hgatp first, because RVTEST_GPA reads it
+  csrw hgatp, zero
 // Identity map the test image in both stages
-  LA(x6, rvtest_code_begin)
+  RVTEST_VA(x6, rvtest_code_begin)
   srli x6, x6, 30
   slli x6, x6, 55
   srli x6, x6, 52
   LA(x15, rvtest_Vroot_pg_tbl)
   add x6, x6, x15
-  LA(x14, rvtest_code_begin)
+  RVTEST_GPA(x14, x15, rvtest_code_begin)
   srli x14, x14, 30
   slli x14, x14, 28
   LI(x15, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x14, x14, x15
   SREG x14, 0(x6)
-  LA(x6, rvtest_data_begin)
+  RVTEST_VA(x6, rvtest_data_begin)
   srli x6, x6, 30
   slli x6, x6, 55
   srli x6, x6, 52
   LA(x15, rvtest_Vroot_pg_tbl)
   add x6, x6, x15
-  LA(x14, rvtest_data_begin)
+  RVTEST_GPA(x14, x15, rvtest_data_begin)
   srli x14, x14, 30
   slli x14, x14, 28
   LI(x15, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x14, x14, x15
   SREG x14, 0(x6)
-  LA(x6, rvtest_sig_end)
+  RVTEST_VA(x6, rvtest_sig_end)
   srli x6, x6, 30
   slli x6, x6, 55
   srli x6, x6, 52
   LA(x15, rvtest_Vroot_pg_tbl)
   add x6, x6, x15
-  LA(x14, rvtest_sig_end)
+  RVTEST_GPA(x14, x15, rvtest_sig_end)
   srli x14, x14, 30
   slli x14, x14, 28
   LI(x15, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -78,7 +80,7 @@ RVTEST_BEGIN
   SREG x14, 0(x6)
 // Map the code region again at the guest alias
   LA(x6, rvtest_Vroot_pg_tbl + (((0x180000000) >> 30) & 0x1ff) * 8)
-  LA(x14, rvtest_code_begin)
+  RVTEST_GPA(x14, x15, rvtest_code_begin)
   srli x14, x14, 30
   slli x14, x14, 28
   LI(x15, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -93,9 +95,8 @@ RVTEST_BEGIN
   LA(x6, Vtramptbl_sv)
   SREG x14, code_bgn_off(x6)
 
-  csrw hgatp, zero
+  RVTEST_GPA(x6, x14, rvtest_Vroot_pg_tbl)
   LI(x14, 0x8000000000000000)
-  LA(x6, rvtest_Vroot_pg_tbl)
   srli x6, x6, 12
   or x6, x6, x14
   csrw vsatp, x6
@@ -103,21 +104,21 @@ RVTEST_BEGIN
   hfence.vvma
 // VS-mode, sv39 level 0, v0: store page fault: PTE.V unset
   LA(x6, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x14, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x14, x13, rvtest_vlvl1_pg_tbl)
   srli x14, x14, 12
   slli x14, x14, 10
   LI(x13, PTE_V)
   or x14, x14, x13
   SREG x14, 0(x6)
   LA(x6, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x14, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x14, x13, rvtest_vlvl0_pg_tbl)
   srli x14, x14, 12
   slli x14, x14, 10
   LI(x13, PTE_V)
   or x14, x14, x13
   SREG x14, 0(x6)
   LA(x6, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x14, svhzicbo_data)
+  RVTEST_GPA(x14, x13, svhzicbo_data)
   srli x14, x14, 12
   slli x14, x14, 10
   LI(x13, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R)
@@ -126,7 +127,7 @@ RVTEST_BEGIN
   hfence.gvma
   hfence.vvma
   LI(x9, (0x140802000 >> 12) << 12)
-  LA(x8, svhzicbo_data)
+  RVTEST_PA(x8, svhzicbo_data)
   slli x8, x8, 52
   srli x8, x8, 52
   add x9, x9, x8
@@ -140,21 +141,21 @@ Sv_HZicbo_cg_cp_vsatp_cbo_pte_vs_sv39_l0_v0_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 0, r: no fault
   LA(x8, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x6, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x6, x14, rvtest_vlvl1_pg_tbl)
   srli x6, x6, 12
   slli x6, x6, 10
   LI(x14, PTE_V)
   or x6, x6, x14
   SREG x6, 0(x8)
   LA(x8, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x6, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x6, x14, rvtest_vlvl0_pg_tbl)
   srli x6, x6, 12
   slli x6, x6, 10
   LI(x14, PTE_V)
   or x6, x6, x14
   SREG x6, 0(x8)
   LA(x8, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x6, svhzicbo_data)
+  RVTEST_GPA(x6, x14, svhzicbo_data)
   srli x6, x6, 12
   slli x6, x6, 10
   LI(x14, PTE_D | PTE_A | PTE_R | PTE_V)
@@ -163,7 +164,7 @@ Sv_HZicbo_cg_cp_vsatp_cbo_pte_vs_sv39_l0_v0_cbo_inval:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x140802000 >> 12) << 12)
-  LA(x13, svhzicbo_data)
+  RVTEST_PA(x13, svhzicbo_data)
   slli x13, x13, 52
   srli x13, x13, 52
   add x9, x9, x13
@@ -177,21 +178,21 @@ Sv_HZicbo_cg_cp_vsatp_cbo_pte_vs_sv39_l0_r_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 0, u1_sum0: store page fault: VS-mode cannot access a user page
   LA(x8, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x6, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x6, x13, rvtest_vlvl1_pg_tbl)
   srli x6, x6, 12
   slli x6, x6, 10
   LI(x13, PTE_V)
   or x6, x6, x13
   SREG x6, 0(x8)
   LA(x8, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x6, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x6, x13, rvtest_vlvl0_pg_tbl)
   srli x6, x6, 12
   slli x6, x6, 10
   LI(x13, PTE_V)
   or x6, x6, x13
   SREG x6, 0(x8)
   LA(x8, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x6, svhzicbo_data)
+  RVTEST_GPA(x6, x13, svhzicbo_data)
   srli x6, x6, 12
   slli x6, x6, 10
   LI(x13, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -200,7 +201,7 @@ Sv_HZicbo_cg_cp_vsatp_cbo_pte_vs_sv39_l0_r_cbo_inval:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x140802000 >> 12) << 12)
-  LA(x13, svhzicbo_data)
+  RVTEST_PA(x13, svhzicbo_data)
   slli x13, x13, 52
   srli x13, x13, 52
   add x9, x9, x13
@@ -214,21 +215,21 @@ Sv_HZicbo_cg_cp_vsatp_cbo_pte_vs_sv39_l0_u1_sum0_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 0, u1_sum1: no fault: vsstatus.SUM = 1
   LA(x14, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x8, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x8, x13, rvtest_vlvl1_pg_tbl)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x13, PTE_V)
   or x8, x8, x13
   SREG x8, 0(x14)
   LA(x14, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x8, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x8, x13, rvtest_vlvl0_pg_tbl)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x13, PTE_V)
   or x8, x8, x13
   SREG x8, 0(x14)
   LA(x14, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x8, svhzicbo_data)
+  RVTEST_GPA(x8, x13, svhzicbo_data)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x13, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -237,7 +238,7 @@ Sv_HZicbo_cg_cp_vsatp_cbo_pte_vs_sv39_l0_u1_sum0_cbo_inval:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x140802000 >> 12) << 12)
-  LA(x8, svhzicbo_data)
+  RVTEST_PA(x8, svhzicbo_data)
   slli x8, x8, 52
   srli x8, x8, 52
   add x9, x9, x8
@@ -256,7 +257,7 @@ Sv_HZicbo_cg_cp_vsatp_cbo_sum_vs_sv39_l0_u1_sum1_cbo_inval:
   csrw hgatp, zero
   hfence.gvma
   hfence.vvma
-  LA(x13, rvtest_code_begin)
+  RVTEST_PA(x13, rvtest_code_begin)
   LA(x8, Vtramptbl_sv)
   SREG x13, code_bgn_off(x8)
   LI(x9, HENVCFG_CBIE | HENVCFG_CBCFE | HENVCFG_CBZE)

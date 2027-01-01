@@ -15,10 +15,10 @@ test generators.
 from dataclasses import dataclass
 
 from testgen.asm.csr import gen_csr_write_sigupd
-from testgen.asm.helpers import arch_block, comment_banner, indexed_load, write_sigupd
+from testgen.asm.helpers import arch_block, comment_banner, gated, indexed_load, write_sigupd
 from testgen.asm.tsbi import tsbi_call
 from testgen.data.state import TestData
-from testgen.priv.extensions.sv.page_tables import RV64_SV_MODES, SV39, PteFlags, create_page_mapping
+from testgen.priv.extensions.sv.page_tables import RV64_SV_MODES, SV39, PteFlags, create_page_mapping, load_va
 
 # ── Constants ──────────────────────────────────────────────────────────────
 
@@ -197,14 +197,44 @@ def _binname(prefix: str, upper: int, mnemonic: str) -> str:
 @dataclass(frozen=True)
 class HeldAddress:
     """An address already in register x{reg}.  Code that runs in a lower mode through T-SBI runs at the code alias,
-    where a PC-relative LA gives an aliased address, so the caller loads the address before the mode switch."""
+    where a PC-relative LA gives an aliased address, so the caller loads the address before the mode switch.
+
+    U-mode hypervisor loads and stores take a guest address, so *label* names the page for direct accesses."""
 
     reg: int
+    label: str | None = None
 
 
-def _tagged_address(
-    base_reg: int, addr_reg: int, base: str | int | HeldAddress, upper: int, offset: int = 0
-) -> list[str]:
+@dataclass(frozen=True)
+class MappedLabel:
+    """A label that the tagged pointer reaches through translation, and other accesses reach directly.  *load* is the
+    macro call that loads its translated address into x{reg}, with x{tmp} as a scratch register."""
+
+    label: str
+    load: str
+
+
+ProbeBase = str | int | HeldAddress | MappedLabel
+
+# With PMLEN = 16, pointer masking of a physical address clears bits 63:48, so it cannot reach an image at or above 2^48
+BARE_PMLEN16_REACHABLE = "!(RVMODEL_VA_OFFSET >> 48)"
+
+
+def pmlen_guard(mode: str, pmlen: int) -> str | None:
+    """The #if line under which satp mode *mode* is supported and masking with *pmlen* reaches the test image."""
+    guard = MODE_GUARDS[mode]
+    reachable = BARE_PMLEN16_REACHABLE if mode == "bare" and pmlen == 16 else None
+    if reachable is None:
+        return f"#ifdef {guard}" if guard else None
+    return f"#if defined({guard}) && {reachable}" if guard else f"#if {reachable}"
+
+
+def with_offset(on: list[str], off: list[str]) -> list[str]:
+    """*on* where the image's virtual and physical addresses differ, otherwise *off*."""
+    return ["#ifdef RVMODEL_VA_OFFSET", *on, *(["#else", *off] if off else []), "#endif"]
+
+
+def _tagged_address(base_reg: int, addr_reg: int, base: ProbeBase, upper: int, offset: int = 0) -> list[str]:
     """Point *base_reg* at *base* (a label, an address or a register holding one) and *addr_reg* at the same address
     with bits 63:48 XORed with *upper*.
 
@@ -213,8 +243,8 @@ def _tagged_address(
     """
     if isinstance(base, HeldAddress):
         load = f"mv x{base_reg}, x{base.reg}"
-    elif isinstance(base, str):
-        load = f"LA(x{base_reg}, {base})"
+    elif isinstance(base, (str, MappedLabel)):
+        load = f"LA(x{base_reg}, {base if isinstance(base, str) else base.label})"
     else:
         load = f"LI(x{base_reg}, {hex(base)})"
     lines = [
@@ -222,6 +252,16 @@ def _tagged_address(
         f"LI(x{addr_reg}, {hex(upper << 48)})",
         f"xor x{addr_reg}, x{addr_reg}, x{base_reg}   # tagged pointer: bits 63:48 ^= 0x{upper:04X}",
     ]
+    if isinstance(base, HeldAddress) and base.label:
+        lines.extend(with_offset([f"LA(x{base_reg}, {base.label})"], []))
+    elif isinstance(base, MappedLabel):
+        translated = [
+            base.load.format(reg=addr_reg, tmp=base_reg, label=base.label),
+            f"LI(x{base_reg}, {hex(upper << 48)})",
+            f"xor x{addr_reg}, x{addr_reg}, x{base_reg}",
+            load,
+        ]
+        lines = with_offset(translated, lines)
     if offset:
         lines.append(f"addi x{addr_reg}, x{addr_reg}, {offset}   # force a misaligned effective address")
     return lines
@@ -279,7 +319,7 @@ def satp_setup(mode: str, test_data: TestData, tsbi: bool = False) -> list[str]:
         return ["sfence.vma", SV_MODES[mode].satp_setup, "sfence.vma"]
     satp, mode_bits = test_data.int_regs.get_registers(2)
     lines = [
-        f"LA(x{satp}, rvtest_Sroot_pg_tbl)",
+        f"RVTEST_PA(x{satp}, rvtest_Sroot_pg_tbl)",
         f"srli x{satp}, x{satp}, 12",
         f"LI(x{mode_bits}, (SATP64_MODE) & (SATP_MODE_{SV_MODES[mode].suffix} << 60))",
         f"or x{satp}, x{satp}, x{mode_bits}",
@@ -294,7 +334,7 @@ def satp_setup(mode: str, test_data: TestData, tsbi: bool = False) -> list[str]:
 def satp_clear(tsbi: bool = False) -> list[str]:
     """Clear satp directly or through T-SBI."""
     if not tsbi:
-        return ["csrwi satp, 0", "sfence.vma"]
+        return ["RVTEST_SATP_WRITE(x0)", "sfence.vma"]
     return [tsbi_call("csrw satp, x0"), tsbi_call("sfence.vma")]
 
 
@@ -362,8 +402,11 @@ def build_4k_image_map(
     (r0,) = test_data.int_regs.get_registers(1)
     lines = [
         f"# {mode.upper()}: 4 KiB mapping of the test image; PTE_U on {', '.join(b for b, _ in user_ranges)}",
-        f"LA(x{r0}, rvtest_code_begin)",
+        load_va(r0, "rvtest_code_begin"),
         *_walk_asm(mode, tables, f"x{r0}", test_data),
+        "#ifdef RVMODEL_VA_OFFSET",
+        f"RVTEST_PA(x{r0}, rvtest_code_begin)",
+        "#endif",
     ]
     r1, count, perms, s1, s2 = test_data.int_regs.get_registers(5)
     lines.extend(
@@ -388,11 +431,13 @@ def build_4k_image_map(
         ]
     )
     for begin, end in user_ranges:
-        bound = [f"LA(x{s2}, {end})"] if isinstance(end, str) else [f"LI(x{s2}, {end})", f"add  x{s2}, x{s2}, x{s1}"]
+        bound = (
+            [f"RVTEST_PA(x{s2}, {end})"] if isinstance(end, str) else [f"LI(x{s2}, {end})", f"add  x{s2}, x{s2}, x{s1}"]
+        )
         lines.extend(
             [
                 f"# PTE_U on pages overlapping [{begin}, {end if isinstance(end, str) else f'{begin} + {end}'})",
-                f"LA(x{s1}, {begin})",
+                f"RVTEST_PA(x{s1}, {begin})",
                 *bound,
                 f"srli x{s1}, x{s1}, 12",
                 f"slli x{s1}, x{s1}, 12                  # base of the page holding {begin}",
@@ -416,7 +461,7 @@ def build_4k_image_map(
     if ss_page_user is not None:
         ss_leaf = [
             f"# {SS_PAGE}: shadow-stack leaf (xwr=010)",
-            f"LA(x{s1}, {SS_PAGE})",
+            f"RVTEST_PA(x{s1}, {SS_PAGE})",
             f"sub  x{count}, x{s1}, x{r0}",
             f"srli x{count}, x{count}, 9             # leaf offset = page index * 8",
             f"add  x{count}, x{count}, x{r1}",
@@ -454,7 +499,7 @@ def _nonleaf_asm(parent: str, child: str, shift: int, va_reg: str, test_data: Te
         f"slli x{t1}, x{t1}, 3",
         f"LA(x{t2}, {parent})",
         f"add  x{t2}, x{t2}, x{t1}",
-        f"LA(x{t3}, {child})",
+        f"RVTEST_PA(x{t3}, {child})",
         f"srli x{t3}, x{t3}, 12",
         f"slli x{t3}, x{t3}, 10",
         f"ori  x{t3}, x{t3}, ({PteFlags.nonleaf()})",
@@ -550,7 +595,7 @@ def probe_load(
     covergroup: str,
     *,
     coverpoint: str = CP_MASKING,
-    base_address: str | int | HeldAddress = "pm_lo_page",
+    base_address: ProbeBase = "pm_lo_page",
     offset: int = 0,
     compressed: bool = False,
     via_sp: bool = False,
@@ -608,7 +653,7 @@ def probe_store(
     covergroup: str,
     *,
     coverpoint: str = CP_MASKING,
-    base_address: str | int | HeldAddress = "pm_lo_page",
+    base_address: ProbeBase = "pm_lo_page",
     offset: int = 0,
     compressed: bool = False,
     via_sp: bool = False,
@@ -653,7 +698,7 @@ def probe_amo(
     arch_extensions: tuple[str, ...] = (),
     *,
     coverpoint: str = CP_MASKING,
-    base_address: str | HeldAddress = "pm_lo_page",
+    base_address: ProbeBase = "pm_lo_page",
     mode: str | None = None,
 ) -> list[str]:
     """Generate one AMO probe and record both its result and memory value.  ``mode`` runs the AMO in that mode."""
@@ -737,7 +782,7 @@ def probe_zacas(
     covergroup: str,
     *,
     coverpoint: str = CP_MASKING,
-    base_address: str | HeldAddress = "pm_lo_page",
+    base_address: ProbeBase = "pm_lo_page",
     mode: str | None = None,
 ) -> list[str]:
     """Generate an AMOCAS probe, using register pairs for AMOCAS.Q.  ``mode`` runs the AMOCAS in that mode."""
@@ -798,7 +843,7 @@ def probe_cbo(
     covergroup: str,
     *,
     coverpoint: str = CP_MASKING,
-    base_address: str | HeldAddress = "pm_lo_page",
+    base_address: ProbeBase = "pm_lo_page",
     mode: str | None = None,
 ) -> list[str]:
     """Generate one cache-block operation probe.  ``mode`` runs the operation in that mode.
@@ -827,7 +872,7 @@ def probe_vec(
     covergroup: str,
     *,
     coverpoint: str = CP_MASKING,
-    base_address: str | HeldAddress = "pm_lo_page",
+    base_address: ProbeBase = "pm_lo_page",
     mode: str | None = None,
 ) -> list[str]:
     """Generate a two-element vector load or store probe.  ``mode`` runs the vector access in that mode."""
@@ -1302,17 +1347,21 @@ def set_mprv(enable: bool, test_data: TestData, mpp: str = "PRV_M") -> list[str]
     ]
 
 
-def _mprv_lw_sw_probe(mpp: str, cp: str, prefix: str, test_data: TestData, cg: str) -> list[str]:
+def _mprv_lw_sw_probe(
+    mpp: str, cp: str, prefix: str, test_data: TestData, cg: str, base: ProbeBase = "pm_lo_page"
+) -> list[str]:
     """lw/sw through a pointer with MPRV=1/MPP=mpp, swept over _MPRV_UPPER_PATTERNS.
     MPRV is set for each probe access and cleared before each signature update, so the
-    signature access uses M-mode rules, not the translation and protection of MPP.
+    signature access uses M-mode rules, not the translation and protection of MPP.  With
+    RVMODEL_VA_OFFSET, the readback of a store uses the physical address, so MPRV is clear.
     """
     b, a, data, chk = test_data.int_regs.get_registers(4)
+    clear_mprv = [f"LI(x{data}, MSTATUS_MPRV)", f"csrc mstatus, x{data}"]
     lines = []
     for upper in _MPRV_UPPER_PATTERNS:
         lines.extend(
             [
-                *_tagged_address(b, a, "pm_lo_page", upper),
+                *_tagged_address(b, a, base, upper),
                 *_seed(b, data),
                 f"LI(x{chk}, {hex(SENTINEL)})",
                 *set_mprv(True, test_data, mpp),
@@ -1325,7 +1374,7 @@ def _mprv_lw_sw_probe(mpp: str, cp: str, prefix: str, test_data: TestData, cg: s
                 *set_mprv(True, test_data, mpp),
                 test_data.add_testcase(_binname(prefix, upper, "sw"), cp, cg),
                 f"sw x{data}, 0(x{a})",
-                *set_mprv(True, test_data, mpp),
+                *with_offset(clear_mprv, set_mprv(True, test_data, mpp)),
                 f"lw x{chk}, 0(x{b})",
                 *set_mprv(False, test_data),
                 write_sigupd(chk, test_data),
@@ -1391,16 +1440,13 @@ def generate_mprv_mpp_m_tests(test_data: TestData, cg: str) -> list[str]:
     ]
     for mseccfg_pmm, mseccfg_pmlen, _ in PMM_CONFIGS:
         prefix = f"mprv_mseccfg{mseccfg_pmm:02b}_nosatp_mppm"
-        lines.extend(
-            pmm_ifdef(
-                "mseccfg",
-                mseccfg_pmlen,
-                [
-                    *set_pmm_field("mseccfg", mseccfg_pmm, mseccfg_pmlen, test_data),
-                    *_mprv_lw_sw_probe("PRV_M", "cp_pm_mprv_mpp_m", prefix, test_data, cg),
-                ],
-            )
-        )
+        body = [
+            *set_pmm_field("mseccfg", mseccfg_pmm, mseccfg_pmlen, test_data),
+            *_mprv_lw_sw_probe("PRV_M", "cp_pm_mprv_mpp_m", prefix, test_data, cg),
+        ]
+        if mseccfg_pmlen == 16:
+            body = gated(body, BARE_PMLEN16_REACHABLE)
+        lines.extend(pmm_ifdef("mseccfg", mseccfg_pmlen, body))
     lines.extend([*set_pmm_field("mseccfg", 0b00, 0, test_data), *mprv_teardown(test_data, sum_bit=False)])
     return lines
 
@@ -1449,15 +1495,23 @@ def generate_mprv_lower_mode_tests(
                 for satp_mode in ["bare", "sv39"] if s_mode else ["bare"]:
                     cfg = f"mseccfg{mseccfg_pmm:02b}_{pmm_csr}{pmm:02b}"
                     prefix = f"mprv_mxr{mxr_val}_{cfg}_{satp_mode}_{mpp_name}" if s_mode else f"mprv_{cfg}_{mpp_name}"
-                    probe = _mprv_lw_sw_probe(mpp, cp, prefix, test_data, cg)
+                    base = (
+                        "pm_lo_page" if satp_mode == "bare" else MappedLabel("pm_lo_page", "RVTEST_VA(x{reg}, {label})")
+                    )
+                    probe = _mprv_lw_sw_probe(mpp, cp, prefix, test_data, cg, base)
                     if satp_mode != "bare":
                         probe = _ifdef(
-                            "SV39_SUPPORTED", [SV39.satp_setup, "sfence.vma", *probe, "csrwi satp, 0", "sfence.vma"]
+                            "SV39_SUPPORTED",
+                            [SV39.satp_setup, "sfence.vma", *probe, "RVTEST_SATP_WRITE(x0)", "sfence.vma"],
                         )
+                    elif pmlen == 16:
+                        probe = gated(probe, BARE_PMLEN16_REACHABLE)
                     pmm_body.extend(probe)
 
                 mseccfg_body.extend(pmm_ifdef(pmm_csr, pmlen, pmm_body))
 
+            if mseccfg_pmlen == 16:
+                mseccfg_body = gated(mseccfg_body, BARE_PMLEN16_REACHABLE)
             lines.extend(pmm_ifdef("mseccfg", mseccfg_pmlen, mseccfg_body))
     lines.extend(
         [

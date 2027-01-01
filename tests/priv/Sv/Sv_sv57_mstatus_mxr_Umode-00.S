@@ -54,7 +54,7 @@ RVTEST_BEGIN
   LA(a0, Mtramptbl_sv)
   SAVE_AREA_SETUP(va_rvtest_code_begin, rvtest_code_begin, code, LEVEL4)
 
-  SATP_SETUP_RV64(sv57) // Enable address translation.
+  RVTEST_SATP(sv57) // Enable address translation.
   sfence.vma
 
   LI(x13, 0x800) // Test signature initialization
@@ -69,7 +69,7 @@ RVTEST_BEGIN
   csrc  sstatus, x15
 
   LI(x8, (va_data >> 48) << 48)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 16
   srli x15, x15, 16
   add x8, x8, x15
@@ -110,7 +110,7 @@ Sv_vm_permissions_cg_cp_upage_umode_exec_u_test1_exec:
   csrs  sstatus, x15
 
   LI(x8, (va_data >> 48) << 48)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 16
   srli x15, x15, 16
   add x8, x8, x15
@@ -152,7 +152,7 @@ Sv_vm_permissions_cg_cp_upage_umode_exec_u_test2_exec:
   csrc  sstatus, x15
 
   LI(x8, (va_data >> 39) << 39)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 25
   srli x15, x15, 25
   add x8, x8, x15
@@ -194,7 +194,7 @@ Sv_vm_permissions_cg_cp_upage_umode_exec_u_test3_exec:
   csrs  sstatus, x15
 
   LI(x8, (va_data >> 39) << 39)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 25
   srli x15, x15, 25
   add x8, x8, x15
@@ -237,7 +237,7 @@ Sv_vm_permissions_cg_cp_upage_umode_exec_u_test4_exec:
   csrc  sstatus, x15
 
   LI(x8, (va_data >> 30) << 30)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 34
   srli x15, x15, 34
   add x8, x8, x15
@@ -280,7 +280,7 @@ Sv_vm_permissions_cg_cp_upage_umode_exec_u_test5_exec:
   csrs  sstatus, x15
 
   LI(x8, (va_data >> 30) << 30)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 34
   srli x15, x15, 34
   add x8, x8, x15
@@ -324,7 +324,7 @@ Sv_vm_permissions_cg_cp_upage_umode_exec_u_test6_exec:
   csrc  sstatus, x15
 
   LI(x8, (va_data >> 21) << 21)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 43
   srli x15, x15, 43
   add x8, x8, x15
@@ -368,7 +368,7 @@ Sv_vm_permissions_cg_cp_upage_umode_exec_u_test7_exec:
   csrs  sstatus, x15
 
   LI(x8, (va_data >> 21) << 21)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 43
   srli x15, x15, 43
   add x8, x8, x15
@@ -413,7 +413,7 @@ Sv_vm_permissions_cg_cp_upage_umode_exec_u_test8_exec:
   csrc  sstatus, x15
 
   LI(x8, (va_data >> 12) << 12)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 52
   srli x15, x15, 52
   add x8, x8, x15
@@ -458,7 +458,7 @@ Sv_vm_permissions_cg_cp_upage_umode_exec_u_test9_exec:
   csrs  sstatus, x15
 
   LI(x8, (va_data >> 12) << 12)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 52
   srli x15, x15, 52
   add x8, x8, x15

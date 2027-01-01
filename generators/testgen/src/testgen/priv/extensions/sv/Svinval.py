@@ -183,7 +183,7 @@ def _s_inval_chunk(test_data: TestData, sv: SvMode) -> TestChunk:
     test_data.int_regs.return_registers(list(regs))
     for name, rs1, rs2 in _S_INVAL_CASES:
         code.extend(_s_inval_case(test_data, sv, name, rs1, rs2))
-    chunk.code.extend([*code, "csrw satp, zero", "sfence.vma"])
+    chunk.code.extend([*code, "RVTEST_SATP_WRITE(x0)", "sfence.vma"])
     return test_data.end_test_chunk()
 
 

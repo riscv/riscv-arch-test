@@ -26,10 +26,10 @@ coverpoints:
     notes: |-
       Sm_mcsr_cg/{cp_misa_b, cp_misa.v}
   - name: cp_mcause
-    goal: mcause accepts sofware-check and hardware error
-    description: Write mcause = 18, 19, read back
+    goal: mcause accepts software check
+    description: With Zicfilp or Zicfiss, write mcause = 18, read back.  Hardware error (19) is not written, because a hart need not raise it.
     expectation: Match ref model
-    bins: "2"
+    bins: "1"
     notes: |-
       Note : Already covered in cp_mcause_write_exception/
       Sm_mcause_cg/cp_mcause_write_exception

@@ -10,25 +10,25 @@ from testgen.data.params import InstructionParams
 from testgen.data.state import TestData
 from testgen.formatters.registry import InstructionTypeConfig, VectorTypeConfig, add_instruction_formatter
 from testgen.formatters.types.vv_type import format_vv_like_type
-from testgen.instructions.vector_data import fp_to_int_elements
+from testgen.instructions.vector_data import fp_unary_elements
 
 fvv_config = InstructionTypeConfig(
     instruction_class=["vector_fp"],
     required_params={"vd", "vs2"},
-    vector_data=VectorTypeConfig(random_element_generator=fp_to_int_elements),
+    vector_data=VectorTypeConfig(random_element_generator=fp_unary_elements),
 )
 fwv_config = InstructionTypeConfig(
     instruction_class=["vector_fp"],
     required_params={"vd", "vs2"},
     vector_data=VectorTypeConfig(
-        overlap_constraints={("vd_bottom", "vs2")}, widened_regs={"vd"}, random_element_generator=fp_to_int_elements
+        overlap_constraints={("vd_bottom", "vs2")}, widened_regs={"vd"}, random_element_generator=fp_unary_elements
     ),
 )
 fvw_config = InstructionTypeConfig(
     instruction_class=["vector_fp"],
     required_params={"vd", "vs2"},
     vector_data=VectorTypeConfig(
-        overlap_constraints={("vd", "vs2_top")}, widened_regs={"vs2"}, random_element_generator=fp_to_int_elements
+        overlap_constraints={("vd", "vs2_top")}, widened_regs={"vs2"}, random_element_generator=fp_unary_elements
     ),
 )
 

@@ -42,14 +42,14 @@ CZERO = re.compile(r"czero\.(eqz|nez)$")
 COUNT_ZEROS = re.compile(r"(clz|ctz)(w?)$")
 
 
-def _value_of_width(width: int) -> int:
+def value_of_width(width: int) -> int:
     """A random nonnegative integer whose highest set bit is bit width-1 (0 for width 0)."""
     return 0 if width == 0 else random.randint(1 << (width - 1), (1 << width) - 1)
 
 
-def _log_distance(limit: int) -> int:
+def log_distance(limit: int) -> int:
     """A distance from 0 to about limit with a logarithmic distribution: a random bit width, then a random value."""
-    return _value_of_width(random.randint(0, max(1, limit).bit_length()))
+    return value_of_width(random.randint(0, max(1, limit).bit_length()))
 
 
 ##################################
@@ -90,7 +90,7 @@ def fp_add_sources(fmt: str) -> tuple[int, int]:
     emin, emax = exponent_range(fmt)
     precision = FP_FORMATS[fmt][1] + 1
     e1 = random.randint(emin, emax)
-    distance = _log_distance(precision + 3)
+    distance = log_distance(precision + 3)
     e2 = e1 + distance if random.random() < 0.5 else e1 - distance
     if not emin <= e2 <= emax:
         e2 = 2 * e1 - e2  # Reflect back into range
@@ -103,7 +103,7 @@ def fp_fma_sources(fmt: str) -> tuple[int, int, int]:
     precision = FP_FORMATS[fmt][1] + 1
     product = random.randint(emin, emax)
     e1 = random.randint(max(emin, product - emax), min(emax, product - emin))
-    distance = _log_distance(2 * precision + 3)
+    distance = log_distance(2 * precision + 3)
     e3 = product + distance if random.random() < 0.5 else product - distance
     if not emin <= e3 <= emax:
         e3 = 2 * product - e3
@@ -141,7 +141,7 @@ def fp_sqrt_source(fmt: str) -> int:
 ##################################
 
 
-def _random_upper(value: int, width: int, xlen: int) -> int:
+def random_upper(value: int, width: int, xlen: int) -> int:
     """Fill the bits above width with random bits (ignored by word instructions)."""
     if width >= xlen:
         return value & mask(xlen)
@@ -154,7 +154,7 @@ def int_to_fp_source(dest: str, width: int, *, signed: bool) -> int:
     magnitude_bits = width - 1 if signed else width
     if random.random() >= UNBIASED_FRACTION:
         magnitude_bits = min(magnitude_bits, exponent_range(dest)[1] + 2)
-    value = _value_of_width(random.randint(0, magnitude_bits))
+    value = value_of_width(random.randint(0, magnitude_bits))
     if signed and random.random() < 0.5:
         value = -value
     return value & mask(width)
@@ -165,9 +165,9 @@ def divide_sources(width: int, *, signed: bool) -> tuple[int, int]:
     dividend, so quotients of every length occur."""
     magnitude_bits = width - 1 if signed else width
     dividend_width = random.randint(1, magnitude_bits)
-    dividend = _value_of_width(dividend_width)
+    dividend = value_of_width(dividend_width)
     # Allowing the divisor one bit wider than the dividend gives some zero quotients
-    divisor = _value_of_width(random.randint(1, min(magnitude_bits, dividend_width + 1)))
+    divisor = value_of_width(random.randint(1, min(magnitude_bits, dividend_width + 1)))
     if signed:
         dividend = -dividend if random.random() < 0.5 else dividend
         divisor = -divisor if random.random() < 0.5 else divisor
@@ -246,13 +246,13 @@ def _int_sources(instruction: str, xlen: int) -> SourceGenerator | None:
         dest, source = m.groups()
         width = 32 if source.startswith("w") else 64
         signed = not source.endswith("u")
-        return lambda: {"rs1val": _random_upper(int_to_fp_source(dest, width, signed=signed), width, xlen)}
+        return lambda: {"rs1val": random_upper(int_to_fp_source(dest, width, signed=signed), width, xlen)}
     if m := DIVIDES.fullmatch(instruction):
         width = 32 if m.group(3) else xlen
 
         def divide() -> dict[str, int]:
             dividend, divisor = divide_sources(width, signed=not m.group(2))
-            return {"rs1val": _random_upper(dividend, width, xlen), "rs2val": _random_upper(divisor, width, xlen)}
+            return {"rs1val": random_upper(dividend, width, xlen), "rs2val": random_upper(divisor, width, xlen)}
 
         return divide
     if m := XPERM.fullmatch(instruction):
@@ -267,7 +267,7 @@ def _int_sources(instruction: str, xlen: int) -> SourceGenerator | None:
     if m := COUNT_ZEROS.fullmatch(instruction):
         width = 32 if m.group(2) else xlen
         leading = m.group(1) == "clz"
-        return lambda: {"rs1val": _random_upper(count_zeros_source(width, leading=leading), width, xlen)}
+        return lambda: {"rs1val": random_upper(count_zeros_source(width, leading=leading), width, xlen)}
     return None
 
 

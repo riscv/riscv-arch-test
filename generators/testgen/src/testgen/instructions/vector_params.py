@@ -113,6 +113,7 @@ def randomize_register(
 
 
 def randomize_registers(
+    instruction: str,
     preset_params: InstructionParams,
     test_data: TestData,
     instr_type_config: InstructionTypeConfig,
@@ -123,6 +124,7 @@ def randomize_registers(
     Randomize all registers used in an operation, and give the non-vector register random values.
 
     Args:
+        instruction: Name of the instruction
         preset_params: InstructionParams object containing the values that must be in the final params object.
         test_data: TestData object needed for register files
         instr_type_config: InstructionTypeConfig objecting giving information like the required registers
@@ -132,6 +134,8 @@ def randomize_registers(
     assert preset_params.sew is not None, "SEW must be set for vector register randomization"
 
     new_params = copy(preset_params)
+    assert instr_type_config.vector_data is not None, "Vector Data must be provided for vector instructions"
+    generator = instr_type_config.vector_data.random_element_generator
 
     if instr_type_config.required_params is None:
         return new_params
@@ -189,7 +193,9 @@ def randomize_registers(
                     random_elements=VLEN_MAX // preset_params.sew,
                 )
         elif new_params.rs1val is None:
-            new_params.rs1val = random_int(test_data.config.xlen or 32)
+            xlen = test_data.config.xlen or 32
+            elements = generator(1, preset_params.sew, "rs1", instruction, new_params, test_data) if generator else None
+            new_params.rs1val = elements[0] if elements else random_int(xlen)
     if "rd" in registers:
         new_params.rd = randomize_register(
             "rd", test_data, instr_type_config, lmul, preset_params.sew, info, new_params.rd
@@ -200,8 +206,8 @@ def randomize_registers(
             "fs1", test_data, instr_type_config, lmul, preset_params.sew, info, new_params.fs1
         )
         if new_params.fs1val is None:
-            assert preset_params.sew is not None, "SEW must be set for vector register randomization"
-            new_params.fs1val = random_int(preset_params.sew, signed=False)
+            elements = generator(1, preset_params.sew, "fs1", instruction, new_params, test_data) if generator else None
+            new_params.fs1val = elements[0] if elements else random_int(preset_params.sew, signed=False)
     if "fd" in registers:
         new_params.fd = randomize_register(
             "fd", test_data, instr_type_config, lmul, preset_params.sew, info, new_params.fd
@@ -483,7 +489,7 @@ def generate_random_vector_params(
     params_dict = vars(params)
 
     while invalid_overlap:
-        params = randomize_registers(preset_params, test_data, instr_type_config, info, lmul)
+        params = randomize_registers(instruction, preset_params, test_data, instr_type_config, info, lmul)
         params_dict = vars(params)
 
         invalid_overlap = has_invalid_overlap(params, info, no_overlap, lmul, sew, instr_type_config.vector_data)

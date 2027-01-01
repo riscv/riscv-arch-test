@@ -2,7 +2,9 @@
 # instructions/vector_data.py
 #
 # Random source elements for vector instruction types where uniformly random bits make most results uninformative
-# (always "not equal", always saturated, always zero). Each *_elements function is a random_element_generator.
+# (always "not equal", always saturated, always zero, or the same whatever one operand is). Each *_elements function
+# is a random_element_generator. Operands are generated in the order rs1 or fs1, vd, vs1, vs2, so vs2 is fitted to the
+# others, which can be edge values.
 #
 # SPDX-License-Identifier: Apache-2.0
 ##################################
@@ -13,13 +15,23 @@ import re
 from testgen.data.edges import VECTOR_EDGES
 from testgen.data.params import InstructionParams
 from testgen.data.random import random_int
-from testgen.data.shaped import fp_to_int_source, mask
+from testgen.data.shaped import FP_FORMATS, exponent_range, fp_to_int_source, mask
 from testgen.data.state import TestData
+from testgen.instructions.scalar_data import (
+    divide_sources,
+    fp_narrowing_source,
+    fp_sqrt_source,
+    int_to_fp_source,
+    log_distance,
+    random_fp,
+    random_upper,
+    value_of_width,
+)
 
-# Fraction of compare elements whose vs2 equals the other operand
+# Fraction of compare elements whose vs2 equals the other operand, and of carry-out elements where the carry-in decides
 EQUAL_FRACTION = 0.4
 
-# Fraction of saturating clip elements and of FP-to-int convert elements that stay uniformly random
+# Fraction of saturating clip, FP-to-int convert, FP add and FMA elements that stay uniformly random
 UNIFORM_FRACTION = 0.2
 
 # FP format of each EEW
@@ -40,13 +52,20 @@ def _other_operand(count: int, params: InstructionParams, test_data: TestData) -
 
 
 def compare_elements(
-    count: int, eew: int, register: str, _instruction: str, params: InstructionParams, test_data: TestData
+    count: int, eew: int, register: str, instruction: str, params: InstructionParams, test_data: TestData
 ) -> list[int] | None:
-    """Random vs2 elements for a compare, each equal to the other operand with probability EQUAL_FRACTION."""
+    """
+    Random vs2 elements for a compare, vmadc or vmsbc. With probability EQUAL_FRACTION, vs2 equals the other operand or,
+    for vmadc, its complement, so that the carry-in or borrow-in decides the result.
+    """
     if register != "vs2" or (other := _other_operand(count, params, test_data)) is None:
         return None
     assert len(other) == count
-    return [value & mask(eew) if random.random() < EQUAL_FRACTION else random_int(eew, signed=False) for value in other]
+    flip = mask(eew) if instruction.startswith("vmadc") else 0
+    return [
+        (value & mask(eew)) ^ flip if random.random() < EQUAL_FRACTION else random_int(eew, signed=False)
+        for value in other
+    ]
 
 
 def _clip_source(instruction: str, eew: int, shift: int, *, saturate: bool) -> int:
@@ -112,21 +131,126 @@ def fit_random_edge(label: str, edge: str, instruction: str, shift: int, sew: in
     return label
 
 
-def fp_to_int_elements(
+def fp_unary_elements(
     count: int, eew: int, register: str, instruction: str, _params: InstructionParams, _test_data: TestData
 ) -> list[int] | None:
-    """Random vs2 elements for an FP-to-int convert, with magnitudes up to a little past the integer range."""
-    convert = re.match(r"vf([wn]?)cvt\.(?:rtz\.)?(xu?)\.f\.", instruction)
-    if register != "vs2" or convert is None:
+    """
+    Random vs2 elements for an FP convert or square root: FP-to-int magnitudes up to a little past the integer range,
+    int-to-FP and narrowing sources mostly in the destination range, and few negative square roots.
+    """
+    if register != "vs2":
         return None
-    int_width = {"": eew, "w": 2 * eew, "n": eew // 2}[convert.group(1)]
-    signed = convert.group(2) == "x"
+    if instruction.startswith(("vfsqrt.", "vfrsqrt7.")):
+        return [fp_sqrt_source(FP_FORMAT_OF_EEW[eew]) for _ in range(count)]
+    convert = re.match(r"vf([wn]?)cvt\.(?:rtz\.|rod\.)?(xu?|f)\.(xu?|f)\.", instruction)
+    if convert is None:
+        return None
+    width, dest, source = convert.groups()
+    dest_eew = {"": eew, "w": 2 * eew, "n": eew // 2}[width]
+    if source != "f":
+        return [int_to_fp_source(FP_FORMAT_OF_EEW[dest_eew], eew, signed=source == "x") for _ in range(count)]
+    if dest == "f":
+        if width == "w":
+            return None
+        return [fp_narrowing_source(FP_FORMAT_OF_EEW[eew], FP_FORMAT_OF_EEW[dest_eew]) for _ in range(count)]
     return [
         random_int(eew, signed=False)
         if random.random() < UNIFORM_FRACTION
-        else fp_to_int_source(FP_FORMAT_OF_EEW[eew], int_width, signed=signed)
+        else fp_to_int_source(FP_FORMAT_OF_EEW[eew], dest_eew, signed=dest == "x")
         for _ in range(count)
     ]
+
+
+def _exponent(value: int, fmt: str) -> int:
+    """Unbiased exponent of an FP value. Zeros and subnormals give the smallest normal exponent."""
+    ebits, mbits = FP_FORMATS[fmt]
+    return max(1, (value >> mbits) & mask(ebits)) - ((1 << (ebits - 1)) - 1)
+
+
+def fp_add_elements(
+    count: int, eew: int, register: str, instruction: str, params: InstructionParams, test_data: TestData
+) -> list[int] | None:
+    """Random vs2 elements for an FP add or subtract, with exponents close enough to the other operand's to overlap."""
+    if register != "vs2" or re.match(r"vf[wr]?(add|sub)\.", instruction) is None:
+        return None
+    if (other := _other_operand(count, params, test_data)) is None:
+        return None
+    assert params.sew is not None
+    fmt = FP_FORMAT_OF_EEW[eew]
+    return [_fitted_fp(fmt, _exponent(value, FP_FORMAT_OF_EEW[params.sew]), FP_FORMATS[fmt][1] + 4) for value in other]
+
+
+def _fitted_fp(fmt: str, exponent: int, max_distance: int) -> int:
+    """A random FP value whose exponent is a log-distributed distance from the given one, or uniformly random bits."""
+    if random.random() < UNIFORM_FRACTION:
+        return random_int(sum(FP_FORMATS[fmt]) + 1, signed=False)
+    emin, emax = exponent_range(fmt)
+    exponent += random.choice((-1, 1)) * log_distance(max_distance)
+    return random_fp(fmt, max(emin, min(emax, exponent)))
+
+
+def fp_fma_elements(
+    count: int, eew: int, register: str, instruction: str, params: InstructionParams, test_data: TestData
+) -> list[int] | None:
+    """
+    Random elements for an FP multiply-add, whose vs2 puts the product and the addend close enough to overlap. The other
+    operands have exponents in the middle half of the range, so that vs2 can.
+    """
+    if params.sew is None:
+        return None
+    source = "bf16" if "bf16" in instruction else FP_FORMAT_OF_EEW[params.sew]
+    fmt = source if eew == params.sew else FP_FORMAT_OF_EEW[eew]
+    if register != "vs2":
+        emin, emax = exponent_range(source)
+        return [
+            random_int(eew, signed=False)
+            if random.random() < UNIFORM_FRACTION
+            else random_fp(fmt, random.randint(emin // 2, emax // 2))
+            for _ in range(count)
+        ]
+    other = _other_operand(count, params, test_data)
+    if other is None or params.vd_val_pointer is None:
+        return None
+    vd, vd_eew = test_data.vector_labels[params.vd_val_pointer]
+    vd_fmt = source if vd_eew == params.sew else FP_FORMAT_OF_EEW[vd_eew]
+    adds_vs2 = re.match(r"vfn?m(add|sub)\.", instruction) is not None  # vd * vs1 + vs2, not vs1 * vs2 + vd
+    return [
+        _fitted_fp(
+            source,
+            _exponent(vd_value, vd_fmt) + (1 if adds_vs2 else -1) * _exponent(value, source),
+            2 * FP_FORMATS[source][1] + 5,
+        )
+        for vd_value, value in zip(vd, other, strict=True)
+    ]
+
+
+def divide_elements(
+    count: int, eew: int, register: str, instruction: str, params: InstructionParams, test_data: TestData
+) -> list[int] | None:
+    """
+    Random elements for a divide or remainder. Divisors have log-distributed magnitudes, and dividends are at most one
+    bit narrower than the divisor, so quotients of every length occur.
+    """
+    if not instruction.startswith(("vdiv", "vrem")) or register == "vd":
+        return None
+    signed = "u." not in instruction
+    if register == "rs1":
+        width = min(eew, test_data.xlen)
+        return [random_upper(divide_sources(width, signed=signed)[1], width, test_data.xlen)]
+    if register == "vs1":
+        return [divide_sources(eew, signed=signed)[1] for _ in range(count)]
+    divisors = _other_operand(count, params, test_data)
+    if divisors is None:
+        return None
+    magnitude_bits = eew - 1 if signed else eew
+    elements: list[int] = []
+    for divisor in divisors:
+        divisor &= mask(eew)
+        if signed and divisor >> (eew - 1):
+            divisor = (1 << eew) - divisor
+        dividend = value_of_width(random.randint(max(0, divisor.bit_length() - 1), magnitude_bits))
+        elements.append((-dividend if signed and random.random() < 0.5 else dividend) & mask(eew))
+    return elements
 
 
 def compress_mask_elements(

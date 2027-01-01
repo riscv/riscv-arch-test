@@ -26,9 +26,11 @@ from testgen.formatters.registry import (
     add_instruction_formatter,
     get_instruction_type_config,
 )
-from testgen.instructions.vector_data import clip_elements, compress_mask_elements
+from testgen.instructions.vector_data import clip_elements, compress_mask_elements, divide_elements
 
-vvv_config = InstructionTypeConfig(required_params={"vd", "vs1", "vs2"}, vector_data=VectorTypeConfig())
+vvv_config = InstructionTypeConfig(
+    required_params={"vd", "vs1", "vs2"}, vector_data=VectorTypeConfig(random_element_generator=divide_elements)
+)
 wvv_config = InstructionTypeConfig(
     required_params={"vd", "vs1", "vs2"},
     vector_data=VectorTypeConfig(overlap_constraints={("vd_bottom", "vs1"), ("vd_bottom", "vs2")}, widened_regs={"vd"}),

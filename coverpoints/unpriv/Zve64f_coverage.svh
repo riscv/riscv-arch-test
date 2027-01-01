@@ -100,6 +100,11 @@ covergroup Zve64f_vfncvt_f_x_w_sew32_cg with function sample(ins_t ins);
 
     //// end cp_custom_vdOverlapBtmVs2_vd_vs2_lmul1/2/4 ////////////////////////////////////////////////
 
+    cp_hazard_chain : coverpoint hz_vector(ins, `SAMPLE_PREV) && hz_vector(ins, `SAMPLE_PREV + 1)  iff (ins.trap == 0 )  {
+        // The two previous instructions are vector instructions other than vset{i}vl{i}
+        bins chain = {1};
+    }
+
     cp_hazard_fflags : coverpoint {hz_prev_changed(ins, CSR_FCSR, "fflags"), hz_prev_reads_csr(ins, CSR_FFLAGS, CSR_FCSR)}  iff (ins.trap == 0 )  {
         // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
         bins raw_waw = {2'b10, 2'b11};
@@ -349,6 +354,11 @@ covergroup Zve64f_vfncvt_f_xu_w_sew32_cg with function sample(ins_t ins);
 
     //// end cp_custom_vdOverlapBtmVs2_vd_vs2_lmul1/2/4 ////////////////////////////////////////////////
 
+    cp_hazard_chain : coverpoint hz_vector(ins, `SAMPLE_PREV) && hz_vector(ins, `SAMPLE_PREV + 1)  iff (ins.trap == 0 )  {
+        // The two previous instructions are vector instructions other than vset{i}vl{i}
+        bins chain = {1};
+    }
+
     cp_hazard_fflags : coverpoint {hz_prev_changed(ins, CSR_FCSR, "fflags"), hz_prev_reads_csr(ins, CSR_FFLAGS, CSR_FCSR)}  iff (ins.trap == 0 )  {
         // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
         bins raw_waw = {2'b10, 2'b11};
@@ -549,6 +559,11 @@ covergroup Zve64f_vfwcvt_rtz_x_f_v_sew32_cg with function sample(ins_t ins);
     cp_custom_vfp_NaN_input : cross std_vec, vs2_element0_sqNAN;
 
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
+
+    cp_hazard_chain : coverpoint hz_vector(ins, `SAMPLE_PREV) && hz_vector(ins, `SAMPLE_PREV + 1)  iff (ins.trap == 0 )  {
+        // The two previous instructions are vector instructions other than vset{i}vl{i}
+        bins chain = {1};
+    }
 
     cp_hazard_fflags : coverpoint {hz_prev_changed(ins, CSR_FCSR, "fflags"), hz_prev_reads_csr(ins, CSR_FFLAGS, CSR_FCSR)}  iff (ins.trap == 0 )  {
         // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
@@ -753,6 +768,11 @@ covergroup Zve64f_vfwcvt_rtz_xu_f_v_sew32_cg with function sample(ins_t ins);
     cp_custom_vfp_NaN_input : cross std_vec, vs2_element0_sqNAN;
 
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
+
+    cp_hazard_chain : coverpoint hz_vector(ins, `SAMPLE_PREV) && hz_vector(ins, `SAMPLE_PREV + 1)  iff (ins.trap == 0 )  {
+        // The two previous instructions are vector instructions other than vset{i}vl{i}
+        bins chain = {1};
+    }
 
     cp_hazard_fflags : coverpoint {hz_prev_changed(ins, CSR_FCSR, "fflags"), hz_prev_reads_csr(ins, CSR_FFLAGS, CSR_FCSR)}  iff (ins.trap == 0 )  {
         // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
@@ -966,6 +986,11 @@ covergroup Zve64f_vfwcvt_x_f_v_sew32_cg with function sample(ins_t ins);
     cp_custom_vfp_NaN_input : cross std_vec, vs2_element0_sqNAN;
 
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
+
+    cp_hazard_chain : coverpoint hz_vector(ins, `SAMPLE_PREV) && hz_vector(ins, `SAMPLE_PREV + 1)  iff (ins.trap == 0 )  {
+        // The two previous instructions are vector instructions other than vset{i}vl{i}
+        bins chain = {1};
+    }
 
     cp_hazard_fflags : coverpoint {hz_prev_changed(ins, CSR_FCSR, "fflags"), hz_prev_reads_csr(ins, CSR_FFLAGS, CSR_FCSR)}  iff (ins.trap == 0 )  {
         // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
@@ -1184,6 +1209,11 @@ covergroup Zve64f_vfwcvt_xu_f_v_sew32_cg with function sample(ins_t ins);
     cp_custom_vfp_NaN_input : cross std_vec, vs2_element0_sqNAN;
 
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
+
+    cp_hazard_chain : coverpoint hz_vector(ins, `SAMPLE_PREV) && hz_vector(ins, `SAMPLE_PREV + 1)  iff (ins.trap == 0 )  {
+        // The two previous instructions are vector instructions other than vset{i}vl{i}
+        bins chain = {1};
+    }
 
     cp_hazard_fflags : coverpoint {hz_prev_changed(ins, CSR_FCSR, "fflags"), hz_prev_reads_csr(ins, CSR_FFLAGS, CSR_FCSR)}  iff (ins.trap == 0 )  {
         // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr

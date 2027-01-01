@@ -59,6 +59,11 @@ covergroup V_vmulh_vv_sew64_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
+    cp_hazard_chain : coverpoint hz_vector(ins, `SAMPLE_PREV) && hz_vector(ins, `SAMPLE_PREV + 1)  iff (ins.trap == 0 )  {
+        // The two previous instructions are vector instructions other than vset{i}vl{i}
+        bins chain = {1};
+    }
+
     cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
         // RAW: the previous instruction wrote the mask register of a masked instruction
         bins raw = {1};
@@ -253,6 +258,11 @@ covergroup V_vmulh_vx_sew64_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "vmulh.vx"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
+    }
+
+    cp_hazard_chain : coverpoint hz_vector(ins, `SAMPLE_PREV) && hz_vector(ins, `SAMPLE_PREV + 1)  iff (ins.trap == 0 )  {
+        // The two previous instructions are vector instructions other than vset{i}vl{i}
+        bins chain = {1};
     }
 
     cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
@@ -489,6 +499,11 @@ covergroup V_vmulhsu_vv_sew64_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
+    cp_hazard_chain : coverpoint hz_vector(ins, `SAMPLE_PREV) && hz_vector(ins, `SAMPLE_PREV + 1)  iff (ins.trap == 0 )  {
+        // The two previous instructions are vector instructions other than vset{i}vl{i}
+        bins chain = {1};
+    }
+
     cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
         // RAW: the previous instruction wrote the mask register of a masked instruction
         bins raw = {1};
@@ -683,6 +698,11 @@ covergroup V_vmulhsu_vx_sew64_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "vmulhsu.vx"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
+    }
+
+    cp_hazard_chain : coverpoint hz_vector(ins, `SAMPLE_PREV) && hz_vector(ins, `SAMPLE_PREV + 1)  iff (ins.trap == 0 )  {
+        // The two previous instructions are vector instructions other than vset{i}vl{i}
+        bins chain = {1};
     }
 
     cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
@@ -919,6 +939,11 @@ covergroup V_vmulhu_vv_sew64_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
+    cp_hazard_chain : coverpoint hz_vector(ins, `SAMPLE_PREV) && hz_vector(ins, `SAMPLE_PREV + 1)  iff (ins.trap == 0 )  {
+        // The two previous instructions are vector instructions other than vset{i}vl{i}
+        bins chain = {1};
+    }
+
     cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
         // RAW: the previous instruction wrote the mask register of a masked instruction
         bins raw = {1};
@@ -1113,6 +1138,11 @@ covergroup V_vmulhu_vx_sew64_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "vmulhu.vx"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
+    }
+
+    cp_hazard_chain : coverpoint hz_vector(ins, `SAMPLE_PREV) && hz_vector(ins, `SAMPLE_PREV + 1)  iff (ins.trap == 0 )  {
+        // The two previous instructions are vector instructions other than vset{i}vl{i}
+        bins chain = {1};
     }
 
     cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
@@ -1359,6 +1389,11 @@ covergroup V_vsmul_vv_sew64_cg with function sample(ins_t ins);
 
     //// end cp_csr_vxsat ////////////////////////////////////////////////
 
+    cp_hazard_chain : coverpoint hz_vector(ins, `SAMPLE_PREV) && hz_vector(ins, `SAMPLE_PREV + 1)  iff (ins.trap == 0 )  {
+        // The two previous instructions are vector instructions other than vset{i}vl{i}
+        bins chain = {1};
+    }
+
     cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
         // RAW: the previous instruction wrote the mask register of a masked instruction
         bins raw = {1};
@@ -1599,6 +1634,11 @@ covergroup V_vsmul_vx_sew64_cg with function sample(ins_t ins);
     }
 
     //// end cp_csr_vxsat_no_rv32_sew64 ////////////////////////////////////////////////
+
+    cp_hazard_chain : coverpoint hz_vector(ins, `SAMPLE_PREV) && hz_vector(ins, `SAMPLE_PREV + 1)  iff (ins.trap == 0 )  {
+        // The two previous instructions are vector instructions other than vset{i}vl{i}
+        bins chain = {1};
+    }
 
     cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
         // RAW: the previous instruction wrote rs1

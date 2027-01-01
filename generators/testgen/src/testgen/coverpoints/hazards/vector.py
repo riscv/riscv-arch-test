@@ -6,6 +6,7 @@
 
 """LMUL and register choice for vector instructions under test (IUTs) in the hazard tests."""
 
+from collections.abc import Collection
 from dataclasses import dataclass
 from random import choice, randint
 from typing import Any, Literal
@@ -116,30 +117,32 @@ def vector_iut_params(
     *,
     lmul: float,
     masked: bool,
-    separate_vd: Literal["eew", "all"],
+    vl: int | Literal["vlmax"] = "vlmax",
+    separate_vd: Literal["eew", "all"] | None = None,
+    no_overlap: Collection[tuple[str, str]] = (),
     **fixed: Any,  # noqa: ANN401
 ) -> InstructionParams:
     """Random parameters for a vector IUT with full-register checks (the length suite). separate_vd keeps vd from
     overlapping sources with another EEW ("eew") or any ("all")."""
-    no_overlap: set[tuple[str, str]] = set()
+    separate = set(no_overlap)
     if "indexed" in instr_classes(instr_type):
         # A partner writing the shared register must not change the indices of an indexed access.
-        no_overlap |= {("vs2", reg) for reg in ("vs3", "vd")}
+        separate |= {("vs2", reg) for reg in ("vs3", "vd")}
     if masked:
-        no_overlap |= {("v0", reg) for reg in ("vs1", "vs2", "vs3", "vd")}
+        separate |= {("v0", reg) for reg in ("vs1", "vs2", "vs3", "vd")}
         if MASK_LABEL not in test_data.vector_labels:
             words = [randint(0, 2**64 - 1) for _ in range(VLEN_MAX // 64)]
             words[0] = words[0] & ~3 | 1  # the mask and its complement each have an active element among the first two
             test_data.register_vector_data(MASK_LABEL, 64, elements=words)
         fixed["maskval"] = MASK_LABEL
     if writes_mask(instr_type) or separate_vd == "all":  # a mask written over a source would reach both checks
-        no_overlap |= {("vd", reg) for reg in ("vs1", "vs2")}
-    else:
+        separate |= {("vd", reg) for reg in ("vs1", "vs2")}
+    elif separate_vd:
         info = parse_vector_instruction_info(instr_name, instr_type)
         config = get_instruction_type_config(instr_type).vector_data
         assert config is not None
         vd_size, *sizes = (info.get_size_multiplier(reg, sew, config) for reg in ("vd", "vs1", "vs2"))
-        no_overlap |= {("vd", reg) for reg, size in zip(("vs1", "vs2"), sizes, strict=True) if size != vd_size}
+        separate |= {("vd", reg) for reg, size in zip(("vs1", "vs2"), sizes, strict=True) if size != vd_size}
     return generate_random_vector_params(
         test_data,
         instr_name,
@@ -147,9 +150,9 @@ def vector_iut_params(
         lmul,
         sew,
         suite="length",
-        vl="vlmax",
+        vl=vl,
         masked=masked,
-        additional_no_overlap=no_overlap or None,
+        additional_no_overlap=separate or None,
         **fixed,
     )
 

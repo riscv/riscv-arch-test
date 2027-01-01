@@ -9,6 +9,7 @@ The partner is adjacent to the IUT or separated from it by a random 1 to 3 indep
 The partners are representatives of categories of instructions, so values are forwarded between different
 functional units.
 The tests check Read-After-Write (RAW), Write-After-Read (WAR) and Write-After-Write (WAW) hazards.
+Each vector instruction also runs inside a longer sequence of vector instructions (<<s-hazard-chains>>).
 
 ==== Operands
 
@@ -104,7 +105,7 @@ Partner rules:
   The paths between the scalar and vector units are exercised from the vector side: a vector IUT reads a scalar
   producer's register (`mul` -> `vadd.vx`) and a scalar consumer reads a vector IUT's result (`vmv.x.s` -> `add`).
 * The IUT's vd does not overlap a source with another EEW: its tail and inactive elements would then be agnostic, and the
-  partner or its check may read them.
+  partner or its check may read them. (A chain can have such an IUT; no other instruction reads its result.)
 * Vector partners run at the IUT's SEW and LMUL with vl = VLMAX, so no `vsetvli` separates them from the IUT.
   LMUL is random: 1, 2 or 4, or a multiple of the smallest LMUL that suits the IUT's EEW, as long as no operand needs more
   than 4 registers. It is at most 1 for an instruction with a larger group (5 or more segments, `vl8re<eew>.v`) and when
@@ -266,6 +267,36 @@ Vector IUTs run at vl = VLMAX, tail- and mask-undisturbed.
 The checks compare every element of the destination group, including the tail.
 A test that needs a larger ELEN or VLEN than the configuration supports is skipped as a whole.
 
+[[s-hazard-chains]]
+==== Vector Chains and Convoys
+
+A pair of instructions can't show errors that need several vector instructions in flight, such as a consumer chained to a
+producer that is itself waiting, or independent instructions that compete for a functional unit or register file port.
+`cp_hazard_chain` runs each vector IUT, at each SEW, in one sequence of adjacent vector instructions.
+Fault-only-first loads have no chain: they may reduce vl without a fault, and the rest of the chain would then give other
+results.
+
+* The sequence has a random length of 3 to 6 instructions. The IUT is at least the third, and is followed by another
+  instruction if the sequence is longer than three.
+* vl is random, from 1 to four times the sequence length. LMUL is random, from 1/8 to 4, among those that suit the IUT and
+  hold vl elements at VLEN = 128; if none does, vl is reduced to the VLMAX of the largest.
+  A smaller VLEN skips the testcases whose vl does not fit.
+* The other instructions use a random functional unit: integer (`vadd.vv`, `vxor.vv`, `vredsum.vs`), multiply and divide
+  (`vmul.vv`, `vmacc.vv`, `vremu.vv`), permutation (`vslidedown.vi`, `vmv1r.v`), memory (`vle<SEW>.v`, `vse<SEW>.v`), mask
+  (`vmsltu.vv v0`) and, where the vector FP extension for the SEW is supported, FP (`vfadd.vv`, `vfmacc.vv`, `vfdiv.vv`,
+  `vfsqrt.v`). Without the extension, a `vadd.vv` with the same registers takes the place of an FP instruction.
+* Each source is the latest result or a random register, with equal probability, so a sequence mixes dependent and
+  independent instructions. Where the IUT has one that they can use, the instruction before it writes one of its
+  sources, or v0 or the memory it loads, and the one after it reads its result (as a mask in v0, if the IUT is an
+  unmasked instruction that produces a mask).
+  Later instructions may also overwrite the IUT's sources.
+* Loads and stores access the same memory as a load or store IUT.
+* Half of the maskable IUTs are masked, and so are a quarter of the other instructions once v0 holds a mask.
+* A `vset{i}vl{i}` IUT changes vl in the middle of the sequence, at a random SEW of 8, 16 or 32.
+
+After the sequence, the tests check the IUT's result, the two register groups that the other instructions write, and the
+memory they stored.
+
 ==== Coverage
 
 Each operand has a coverpoint, `cp_hazard_<operand>` (the memory coverpoint is `cp_hazard_mem_load`,
@@ -291,6 +322,7 @@ They do not depend on which partner was chosen, only on whether the previous ins
 |cp_hazard_frm, cp_hazard_vxrm|raw: the previous instruction changed the rounding mode
 |cp_hazard_vtype|raw: the previous instruction changed SEW
 |cp_hazard_vl|raw: the previous instruction changed vl, which the IUT keeps (rd = rs1 = `x0`)
+|cp_hazard_chain|chain: the two previous instructions are vector instructions other than `vset{i}vl{i}`
 |===
 
 The register bins see only that a register was written, not that its value changed, so partners always write a new value.

@@ -110,6 +110,13 @@ function bit hz_prev_reads_csr(ins_t ins, bit [11:0] a, bit [11:0] b);
          (ins.prev.insn[31:20] == a || ins.prev.insn[31:20] == b);
 endfunction
 
+// The instruction retired n before the current one is a vector load, store or arithmetic instruction (not vset{i}vl{i})
+function bit hz_vector(ins_t ins, int n);
+  bit [31:0] insn = traceDataQ[ins.hart][ins.issue][n].insn;
+  return (insn[6:0] == 7'b1010111 && insn[14:12] != 3'b111) || insn[6:0] == 7'b1110111 ||
+         (insn[6:0] inside {7'b0000111, 7'b0100111} && insn[14:12] inside {3'b000, 3'b101, 3'b110, 3'b111});
+endfunction
+
 // {prev writes, prev reads} of the memory the current instruction accesses: the same doubleword,
 // or the same 64-byte block for a previous cbo.zero
 function bit [1:0] hz_mem(ins_t ins);

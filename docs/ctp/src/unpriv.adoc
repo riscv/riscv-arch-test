@@ -206,7 +206,8 @@ The register edge cases are selected to include extreme values and their immedia
 ==== Hazards
 
 Hazard coverpoints (`cp_hazard_<operand>`) pair each IUT with an instruction that writes or reads one of its operands,
-adjacent to it or a few instructions away. <<s-hazards>> describes the tests and their coverpoints.
+adjacent to it or a few instructions away, and `cp_hazard_chain` runs each vector IUT in a longer sequence of vector
+instructions. <<s-hazards>> describes the tests and their coverpoints.
 
 include::base.adoc[]
 

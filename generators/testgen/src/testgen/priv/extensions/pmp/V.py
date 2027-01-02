@@ -1,4 +1,9 @@
+##################################
+# priv/extensions/pmp/V.py
+#
+# PMP V: PMP enforcement of S-mode vector stores in Bare mode.
 # SPDX-License-Identifier: Apache-2.0
+##################################
 
 """PMP enforcement of S-mode vector stores in Bare mode."""
 

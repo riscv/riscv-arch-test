@@ -1,4 +1,9 @@
+##################################
+# priv/extensions/sv/Sv_ExceptionsV.py
+#
+# Sv_ExceptionsV: vector store page faults on adjacent writable and read-only pages.
 # SPDX-License-Identifier: Apache-2.0
+##################################
 
 """Vector store page faults on adjacent writable and read-only pages."""
 

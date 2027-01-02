@@ -1,4 +1,10 @@
+///////////////////////////////////////////
+//
+// RISC-V Architectural Functional Coverage
+// Shared vector store multi-fault coverpoints
+//
 // SPDX-License-Identifier: Apache-2.0
+///////////////////////////////////////////
 
 // Both tests place the read-only boundary on a 4 KiB alignment. The base
 // and stride come from the GPRs before the store, vstart from the trap.

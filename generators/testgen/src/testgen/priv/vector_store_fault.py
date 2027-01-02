@@ -1,4 +1,9 @@
+##################################
+# priv/vector_store_fault.py
+#
+# Shared strided vector store multi-fault generation for the PMP and Sv tests.
 # SPDX-License-Identifier: Apache-2.0
+##################################
 
 """Strided stores to a read-only region shared by the PMP and Sv tests."""
 

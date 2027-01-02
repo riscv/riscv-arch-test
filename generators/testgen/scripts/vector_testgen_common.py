@@ -1611,8 +1611,10 @@ def getPrivExtraDefines(sew):
     sew_to_suffix = {8: "e8", 16: "e16", 32: "e32", 64: "e64"}
     sewsize = sew_to_suffix[minSEW_MIN] if sew == 0 else sew_to_suffix[sew]
     vle = f"vle{minSEW_MIN}.v"
+    # Ssstrict constrains only modes below M
+    boot_mode = "BOOT_TO_SMODE" if extension.startswith("Ssstrict") else "BOOT_TO_MMODE"
     return "\n".join([
-        "#define BOOT_TO_MMODE",
+        f"#define {boot_mode}",
         "#define RVTEST_PRIV_TEST",
         f"#define SEWMIN {minSEW_MIN}",
         f"#define SEWMINSIZE e{minSEW_MIN}",
@@ -1645,7 +1647,7 @@ def insertTemplate(test, signatureWords, name, sew=0, vdsew=0, test_data="", pri
     }
 
     if test.startswith(("Ssstrict")):
-      ext_parts_no_I = ['Zicsr']
+      ext_parts_no_I = ['S']
       ext_str_no_I = "_Zicsr_Zifencei"
 
       main_ext = test.removeprefix("Ssstrict")
@@ -2486,8 +2488,9 @@ def writeVecTest(instruction, cp, vd, sew, testline, *scalar_registers_used, tes
       # itself traps (which doubles trap-signature pressure and can overflow the
       # TRAP_SIGUPD_COUNT buffer in tests/env/rvtest_setup.h).
       vstart_scratch = pickScalarScratch(list(scalar_registers_used) + [sigReg])
+      status_csr = "sstatus" if extension.startswith("Ssstrict") else "mstatus"  # Ssstrict tests run in S-mode
       writeLine(f"li x{vstart_scratch}, {(3 << 13) | (3 << 9)}", "# FS|VS = Dirty mask")
-      writeLine(f"csrs mstatus, x{vstart_scratch}",              "# restore FS|VS = Dirty before vector CSR access")
+      writeLine(f"csrs {status_csr}, x{vstart_scratch}",         "# restore FS|VS = Dirty before vector CSR access")
       # vstart may still be non-zero after a trapping vector op (e.g. cp_vstart_gt_vl
       # leaves vstart > vl, which is reserved-behavior for the SIGUPD vse/vle that
       # follows). Clear it explicitly so the signature ops always run cleanly.

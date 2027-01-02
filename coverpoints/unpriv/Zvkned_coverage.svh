@@ -233,13 +233,15 @@ covergroup Zvkned_vaesdf_vs_sew32_cg with function sample(ins_t ins);
     cr_vl_lmul_egs4_sew32 : cross cp_csr_vtype_lmul_egs4_sew32, cp_csr_vl_edges_egs4  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
         // Cross coverage of LMUL and VL edges for EGS=4 instructions at SEW=32
         `ifdef ZVL256B_SUPPORTED
-            `ifndef ZVL512B_SUPPORTED
-                // In this case, there is exactly one valid vl, vl_legal is covered by the next ifndef
-                ignore_bins vlfour_eq_vlmax_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vlmax);
-            `endif
-            `ifndef ZVL1024B_SUPPORTED
-                // In this case, there are two valid vls, so vl_legal is not possible to hit
-                ignore_bins impossible_vl_legal_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vl_legal);
+            `ifdef UDB_ELEN_64
+                `ifndef ZVL512B_SUPPORTED
+                    // In this case, there is exactly one valid vl, vl_legal is covered by the next ifndef
+                    ignore_bins vlfour_eq_vlmax_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vlmax);
+                `endif
+                `ifndef ZVL1024B_SUPPORTED
+                    // In this case, there are two valid vls, so vl_legal is not possible to hit
+                    ignore_bins impossible_vl_legal_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vl_legal);
+                `endif
             `endif
         `endif
         `ifdef ZVL128B_SUPPORTED
@@ -581,13 +583,15 @@ covergroup Zvkned_vaesdf_vv_sew32_cg with function sample(ins_t ins);
     cr_vl_lmul_egs4_sew32 : cross cp_csr_vtype_lmul_egs4_sew32, cp_csr_vl_edges_egs4  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
         // Cross coverage of LMUL and VL edges for EGS=4 instructions at SEW=32
         `ifdef ZVL256B_SUPPORTED
-            `ifndef ZVL512B_SUPPORTED
-                // In this case, there is exactly one valid vl, vl_legal is covered by the next ifndef
-                ignore_bins vlfour_eq_vlmax_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vlmax);
-            `endif
-            `ifndef ZVL1024B_SUPPORTED
-                // In this case, there are two valid vls, so vl_legal is not possible to hit
-                ignore_bins impossible_vl_legal_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vl_legal);
+            `ifdef UDB_ELEN_64
+                `ifndef ZVL512B_SUPPORTED
+                    // In this case, there is exactly one valid vl, vl_legal is covered by the next ifndef
+                    ignore_bins vlfour_eq_vlmax_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vlmax);
+                `endif
+                `ifndef ZVL1024B_SUPPORTED
+                    // In this case, there are two valid vls, so vl_legal is not possible to hit
+                    ignore_bins impossible_vl_legal_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vl_legal);
+                `endif
             `endif
         `endif
         `ifdef ZVL128B_SUPPORTED
@@ -890,13 +894,15 @@ covergroup Zvkned_vaesdm_vs_sew32_cg with function sample(ins_t ins);
     cr_vl_lmul_egs4_sew32 : cross cp_csr_vtype_lmul_egs4_sew32, cp_csr_vl_edges_egs4  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
         // Cross coverage of LMUL and VL edges for EGS=4 instructions at SEW=32
         `ifdef ZVL256B_SUPPORTED
-            `ifndef ZVL512B_SUPPORTED
-                // In this case, there is exactly one valid vl, vl_legal is covered by the next ifndef
-                ignore_bins vlfour_eq_vlmax_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vlmax);
-            `endif
-            `ifndef ZVL1024B_SUPPORTED
-                // In this case, there are two valid vls, so vl_legal is not possible to hit
-                ignore_bins impossible_vl_legal_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vl_legal);
+            `ifdef UDB_ELEN_64
+                `ifndef ZVL512B_SUPPORTED
+                    // In this case, there is exactly one valid vl, vl_legal is covered by the next ifndef
+                    ignore_bins vlfour_eq_vlmax_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vlmax);
+                `endif
+                `ifndef ZVL1024B_SUPPORTED
+                    // In this case, there are two valid vls, so vl_legal is not possible to hit
+                    ignore_bins impossible_vl_legal_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vl_legal);
+                `endif
             `endif
         `endif
         `ifdef ZVL128B_SUPPORTED
@@ -1238,13 +1244,15 @@ covergroup Zvkned_vaesdm_vv_sew32_cg with function sample(ins_t ins);
     cr_vl_lmul_egs4_sew32 : cross cp_csr_vtype_lmul_egs4_sew32, cp_csr_vl_edges_egs4  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
         // Cross coverage of LMUL and VL edges for EGS=4 instructions at SEW=32
         `ifdef ZVL256B_SUPPORTED
-            `ifndef ZVL512B_SUPPORTED
-                // In this case, there is exactly one valid vl, vl_legal is covered by the next ifndef
-                ignore_bins vlfour_eq_vlmax_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vlmax);
-            `endif
-            `ifndef ZVL1024B_SUPPORTED
-                // In this case, there are two valid vls, so vl_legal is not possible to hit
-                ignore_bins impossible_vl_legal_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vl_legal);
+            `ifdef UDB_ELEN_64
+                `ifndef ZVL512B_SUPPORTED
+                    // In this case, there is exactly one valid vl, vl_legal is covered by the next ifndef
+                    ignore_bins vlfour_eq_vlmax_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vlmax);
+                `endif
+                `ifndef ZVL1024B_SUPPORTED
+                    // In this case, there are two valid vls, so vl_legal is not possible to hit
+                    ignore_bins impossible_vl_legal_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vl_legal);
+                `endif
             `endif
         `endif
         `ifdef ZVL128B_SUPPORTED
@@ -1547,13 +1555,15 @@ covergroup Zvkned_vaesef_vs_sew32_cg with function sample(ins_t ins);
     cr_vl_lmul_egs4_sew32 : cross cp_csr_vtype_lmul_egs4_sew32, cp_csr_vl_edges_egs4  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
         // Cross coverage of LMUL and VL edges for EGS=4 instructions at SEW=32
         `ifdef ZVL256B_SUPPORTED
-            `ifndef ZVL512B_SUPPORTED
-                // In this case, there is exactly one valid vl, vl_legal is covered by the next ifndef
-                ignore_bins vlfour_eq_vlmax_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vlmax);
-            `endif
-            `ifndef ZVL1024B_SUPPORTED
-                // In this case, there are two valid vls, so vl_legal is not possible to hit
-                ignore_bins impossible_vl_legal_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vl_legal);
+            `ifdef UDB_ELEN_64
+                `ifndef ZVL512B_SUPPORTED
+                    // In this case, there is exactly one valid vl, vl_legal is covered by the next ifndef
+                    ignore_bins vlfour_eq_vlmax_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vlmax);
+                `endif
+                `ifndef ZVL1024B_SUPPORTED
+                    // In this case, there are two valid vls, so vl_legal is not possible to hit
+                    ignore_bins impossible_vl_legal_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vl_legal);
+                `endif
             `endif
         `endif
         `ifdef ZVL128B_SUPPORTED
@@ -1895,13 +1905,15 @@ covergroup Zvkned_vaesef_vv_sew32_cg with function sample(ins_t ins);
     cr_vl_lmul_egs4_sew32 : cross cp_csr_vtype_lmul_egs4_sew32, cp_csr_vl_edges_egs4  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
         // Cross coverage of LMUL and VL edges for EGS=4 instructions at SEW=32
         `ifdef ZVL256B_SUPPORTED
-            `ifndef ZVL512B_SUPPORTED
-                // In this case, there is exactly one valid vl, vl_legal is covered by the next ifndef
-                ignore_bins vlfour_eq_vlmax_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vlmax);
-            `endif
-            `ifndef ZVL1024B_SUPPORTED
-                // In this case, there are two valid vls, so vl_legal is not possible to hit
-                ignore_bins impossible_vl_legal_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vl_legal);
+            `ifdef UDB_ELEN_64
+                `ifndef ZVL512B_SUPPORTED
+                    // In this case, there is exactly one valid vl, vl_legal is covered by the next ifndef
+                    ignore_bins vlfour_eq_vlmax_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vlmax);
+                `endif
+                `ifndef ZVL1024B_SUPPORTED
+                    // In this case, there are two valid vls, so vl_legal is not possible to hit
+                    ignore_bins impossible_vl_legal_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vl_legal);
+                `endif
             `endif
         `endif
         `ifdef ZVL128B_SUPPORTED
@@ -2204,13 +2216,15 @@ covergroup Zvkned_vaesem_vs_sew32_cg with function sample(ins_t ins);
     cr_vl_lmul_egs4_sew32 : cross cp_csr_vtype_lmul_egs4_sew32, cp_csr_vl_edges_egs4  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
         // Cross coverage of LMUL and VL edges for EGS=4 instructions at SEW=32
         `ifdef ZVL256B_SUPPORTED
-            `ifndef ZVL512B_SUPPORTED
-                // In this case, there is exactly one valid vl, vl_legal is covered by the next ifndef
-                ignore_bins vlfour_eq_vlmax_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vlmax);
-            `endif
-            `ifndef ZVL1024B_SUPPORTED
-                // In this case, there are two valid vls, so vl_legal is not possible to hit
-                ignore_bins impossible_vl_legal_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vl_legal);
+            `ifdef UDB_ELEN_64
+                `ifndef ZVL512B_SUPPORTED
+                    // In this case, there is exactly one valid vl, vl_legal is covered by the next ifndef
+                    ignore_bins vlfour_eq_vlmax_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vlmax);
+                `endif
+                `ifndef ZVL1024B_SUPPORTED
+                    // In this case, there are two valid vls, so vl_legal is not possible to hit
+                    ignore_bins impossible_vl_legal_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vl_legal);
+                `endif
             `endif
         `endif
         `ifdef ZVL128B_SUPPORTED
@@ -2552,13 +2566,15 @@ covergroup Zvkned_vaesem_vv_sew32_cg with function sample(ins_t ins);
     cr_vl_lmul_egs4_sew32 : cross cp_csr_vtype_lmul_egs4_sew32, cp_csr_vl_edges_egs4  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
         // Cross coverage of LMUL and VL edges for EGS=4 instructions at SEW=32
         `ifdef ZVL256B_SUPPORTED
-            `ifndef ZVL512B_SUPPORTED
-                // In this case, there is exactly one valid vl, vl_legal is covered by the next ifndef
-                ignore_bins vlfour_eq_vlmax_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vlmax);
-            `endif
-            `ifndef ZVL1024B_SUPPORTED
-                // In this case, there are two valid vls, so vl_legal is not possible to hit
-                ignore_bins impossible_vl_legal_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vl_legal);
+            `ifdef UDB_ELEN_64
+                `ifndef ZVL512B_SUPPORTED
+                    // In this case, there is exactly one valid vl, vl_legal is covered by the next ifndef
+                    ignore_bins vlfour_eq_vlmax_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vlmax);
+                `endif
+                `ifndef ZVL1024B_SUPPORTED
+                    // In this case, there are two valid vls, so vl_legal is not possible to hit
+                    ignore_bins impossible_vl_legal_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vl_legal);
+                `endif
             `endif
         `endif
         `ifdef ZVL128B_SUPPORTED
@@ -2892,13 +2908,15 @@ covergroup Zvkned_vaeskf1_vi_sew32_cg with function sample(ins_t ins);
     cr_vl_lmul_egs4_sew32 : cross cp_csr_vtype_lmul_egs4_sew32, cp_csr_vl_edges_egs4  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
         // Cross coverage of LMUL and VL edges for EGS=4 instructions at SEW=32
         `ifdef ZVL256B_SUPPORTED
-            `ifndef ZVL512B_SUPPORTED
-                // In this case, there is exactly one valid vl, vl_legal is covered by the next ifndef
-                ignore_bins vlfour_eq_vlmax_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vlmax);
-            `endif
-            `ifndef ZVL1024B_SUPPORTED
-                // In this case, there are two valid vls, so vl_legal is not possible to hit
-                ignore_bins impossible_vl_legal_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vl_legal);
+            `ifdef UDB_ELEN_64
+                `ifndef ZVL512B_SUPPORTED
+                    // In this case, there is exactly one valid vl, vl_legal is covered by the next ifndef
+                    ignore_bins vlfour_eq_vlmax_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vlmax);
+                `endif
+                `ifndef ZVL1024B_SUPPORTED
+                    // In this case, there are two valid vls, so vl_legal is not possible to hit
+                    ignore_bins impossible_vl_legal_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vl_legal);
+                `endif
             `endif
         `endif
         `ifdef ZVL128B_SUPPORTED
@@ -3225,13 +3243,15 @@ covergroup Zvkned_vaeskf2_vi_sew32_cg with function sample(ins_t ins);
     cr_vl_lmul_egs4_sew32 : cross cp_csr_vtype_lmul_egs4_sew32, cp_csr_vl_edges_egs4  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
         // Cross coverage of LMUL and VL edges for EGS=4 instructions at SEW=32
         `ifdef ZVL256B_SUPPORTED
-            `ifndef ZVL512B_SUPPORTED
-                // In this case, there is exactly one valid vl, vl_legal is covered by the next ifndef
-                ignore_bins vlfour_eq_vlmax_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vlmax);
-            `endif
-            `ifndef ZVL1024B_SUPPORTED
-                // In this case, there are two valid vls, so vl_legal is not possible to hit
-                ignore_bins impossible_vl_legal_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vl_legal);
+            `ifdef UDB_ELEN_64
+                `ifndef ZVL512B_SUPPORTED
+                    // In this case, there is exactly one valid vl, vl_legal is covered by the next ifndef
+                    ignore_bins vlfour_eq_vlmax_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vlmax);
+                `endif
+                `ifndef ZVL1024B_SUPPORTED
+                    // In this case, there are two valid vls, so vl_legal is not possible to hit
+                    ignore_bins impossible_vl_legal_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vl_legal);
+                `endif
             `endif
         `endif
         `ifdef ZVL128B_SUPPORTED
@@ -3465,13 +3485,15 @@ covergroup Zvkned_vaesz_vs_sew32_cg with function sample(ins_t ins);
     cr_vl_lmul_egs4_sew32 : cross cp_csr_vtype_lmul_egs4_sew32, cp_csr_vl_edges_egs4  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
         // Cross coverage of LMUL and VL edges for EGS=4 instructions at SEW=32
         `ifdef ZVL256B_SUPPORTED
-            `ifndef ZVL512B_SUPPORTED
-                // In this case, there is exactly one valid vl, vl_legal is covered by the next ifndef
-                ignore_bins vlfour_eq_vlmax_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vlmax);
-            `endif
-            `ifndef ZVL1024B_SUPPORTED
-                // In this case, there are two valid vls, so vl_legal is not possible to hit
-                ignore_bins impossible_vl_legal_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vl_legal);
+            `ifdef UDB_ELEN_64
+                `ifndef ZVL512B_SUPPORTED
+                    // In this case, there is exactly one valid vl, vl_legal is covered by the next ifndef
+                    ignore_bins vlfour_eq_vlmax_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vlmax);
+                `endif
+                `ifndef ZVL1024B_SUPPORTED
+                    // In this case, there are two valid vls, so vl_legal is not possible to hit
+                    ignore_bins impossible_vl_legal_lmulf2 = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vl_legal);
+                `endif
             `endif
         `endif
         `ifdef ZVL128B_SUPPORTED

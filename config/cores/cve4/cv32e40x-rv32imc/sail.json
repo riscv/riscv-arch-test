@@ -235,9 +235,8 @@
     },
     "misaligned": {
       "exceptions": {
-        // cv32e40x LSU handles misaligned loads/stores in hardware for Main memory regions
+        // cv32e40x LSU handles misaligned loads/stores in hardware
         // (two bus transactions, lowest address first). No misaligned exception raised.
-        // In I/O regions, misaligned access causes an access fault (code 5 or 7).
         "load_store": { "None": null },
         // SCHEMA-REQUIRED: cv32e40x has no V extension.
         "vector": { "None": null },
@@ -265,7 +264,7 @@
         },
         "size": {
           "len": 64,
-          "value": "0x2000000"
+          "value": "0x400000"
         },
         "attributes": {
           "mem_type": "MainMemory",
@@ -316,8 +315,8 @@
           "read_idempotent": false,
           "write_idempotent": false,
           "misaligned_exceptions": {
-            // cv32e40x raises access fault for misaligned accesses in I/O regions.
-            "load_store": { "Some": "AccessFault" },
+            // PMA_NUM_REGIONS=0, so misaligned accesses are split here too.
+            "load_store": { "None": null },
             // SCHEMA-REQUIRED: no V extension.
             "vector": { "None": null },
             // SCHEMA-REQUIRED: no A extension.

@@ -329,7 +329,7 @@
         // Similarly, a misaligned AMO and LR/SC can be configured with the same
         // option values.
         "amo": {
-          "Some": "AccessFault"
+          "Some": "AlignmentException"
         },
         "lrsc": { "Some": "AlignmentException" }
       },
@@ -453,7 +453,7 @@
         },
         "size": {
           "len": 64,
-          "value": "0x80000000"
+          "value": "0x08000000"
         },
         "attributes": {
           "mem_type": "MainMemory",

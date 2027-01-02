@@ -1,6 +1,6 @@
 /* Set these to match the DUT memory map and hart count. */
 RAM_ORIGIN = 0x00000000;
-RAM_LENGTH = 0x2000000;
+RAM_LENGTH = 0x400000;
 TEST_BASE = 0x00004000;
 NUM_HARTS = 1;
 

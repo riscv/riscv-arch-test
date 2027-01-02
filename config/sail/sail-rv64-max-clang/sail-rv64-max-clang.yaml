@@ -21,6 +21,7 @@ implemented_extensions:
   - { name: Sha, version: "= 1.0.0" }
   - { name: Shcounterenw, version: "= 1.0.0" }
   - { name: Shgatpa, version: "= 1.0.0" }
+  - { name: Shlcofideleg, version: "= 1.0.0" }
   - { name: Shtvala, version: "= 1.0.0" }
   - { name: Shvsatpa, version: "= 1.0.0" }
   - { name: Shvstvala, version: "= 1.0.0" }

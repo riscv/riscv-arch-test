@@ -70,6 +70,16 @@ implemented_extensions:
     version: = 1.0.0
   - name: Svbare
     version: = 1.0.0
+  - name: Svade
+    version: = 1.0.0
+  - name: Sstvala
+    version: = 1.0.0
+  - name: Sstvecd
+    version: = 1.0.0
+  - name: Sscounterenw
+    version: = 1.0.0
+  - name: Ssccptr
+    version: = 1.0.0
 params:
   MXLEN: 32
   PHYS_ADDR_WIDTH: 34
@@ -130,7 +140,7 @@ params:
   LRSC_RESERVATION_STRATEGY: "reserve exactly enough to cover the access"
   LRSC_FAIL_ON_VA_SYNONYM: false
   LRSC_MISALIGNED_BEHAVIOR: "always raise misaligned exception"
-  LRSC_FAIL_ON_NON_EXACT_LRSC: false
+  LRSC_FAIL_ON_NON_EXACT_LRSC: true
   ARCH_ID_VALUE: 3
   IMP_ID_VALUE: 0
   VENDOR_ID_BANK: 12
@@ -145,8 +155,7 @@ params:
   STVEC_MODES:
     - 0
     - 1
-  # A vectored trap replaces stvec bits 7:2 with the cause, so the base must be 256-byte
-  # aligned. The RTL does not clear those bits on write (openhwfoundation/cva6#1987).
+  # A stvec write in vectored mode clears bits 7:2.
   STVEC_BASE_ALIGNMENT_VECTORED: 256
   PRECISE_SYNCHRONOUS_EXCEPTIONS: true
   MARCHID_IMPLEMENTED: true

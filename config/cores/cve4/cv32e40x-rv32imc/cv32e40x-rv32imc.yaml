@@ -62,8 +62,8 @@ params:
   MTVAL_WIDTH: 0 # mtval is read-only zero
 
   # Misaligned load/store support (VERIFIED -- User Manual, Load Store Unit)
-  MISALIGNED_LDST: true # VERIFIED -- misaligned accesses supported in hardware for Main memory regions (two bus transactions)
-  MISALIGNED_LDST_EXCEPTION_PRIORITY: low # VERIFIED -- no misaligned exception in main memory; I/O raises access fault (code 5/7)
+  MISALIGNED_LDST: true # VERIFIED -- misaligned accesses supported in hardware (two bus transactions), at every address with PMA_NUM_REGIONS=0
+  MISALIGNED_LDST_EXCEPTION_PRIORITY: low # VERIFIED -- no misaligned exception; with PMA_NUM_REGIONS=0 there is no I/O region that raises an access fault
   MISALIGNED_MAX_ATOMICITY_GRANULE_SIZE: 0 # VERIFIED -- two separate bus transactions, no atomicity guarantee
   MISALIGNED_SPLIT_STRATEGY: custom # VERIFIED -- lowest address transaction performed first (User Manual, Load Store Unit)
 

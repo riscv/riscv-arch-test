@@ -390,11 +390,6 @@
         },
         // Similarly, a misaligned AMO and LR/SC can be configured with the same
         // option values.
-        // Wally (mmu.sv) evaluates misaligned-AMO faults AFTER address
-        // translation: a TLB/page-walk miss produces a page fault, and only
-        // then does a cacheable region raise an access fault (non-cacheable
-        // raises an alignment fault).  Use `None` here so the misalignment
-        // decision is deferred to the per-region PMA below, matching hardware.
         // A misaligned atomic (AMO *and* LR/SC) always raises cause 6, regardless of
         // mxstatus.MM and regardless of the region's attributes.
         //   Quote: "assign ld_ag_expt_misalign_no_page = ld_ag_unalign

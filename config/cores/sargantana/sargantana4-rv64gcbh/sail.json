@@ -367,7 +367,7 @@
       // of the operations will be one byte if `byte_by_byte` is set, otherwise
       // they will be the maximum size possible based on the alignment. For
       // example a 4-byte access to address 0x2 will use two 2-byte operations.
-      "byte_by_byte": false
+      "byte_by_byte": true
     },
     // Address to write DTB to (if provided). This must be in a suitable memory
     // region (see `memory.regions`).

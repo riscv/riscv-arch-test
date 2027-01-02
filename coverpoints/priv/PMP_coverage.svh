@@ -3664,8 +3664,42 @@ endfunction
 
 `endif
 
+`ifdef S_SUPPORTED
+    `ifdef ZVE32X_SUPPORTED
+        `ifdef UDB_PMP_NAPOT_SUPPORTED
+            `define PMP_COVER_V
+        `endif
+    `endif
+`endif
+
+`ifdef PMP_COVER_V
+covergroup PMP_V_cg with function sample(ins_t ins);
+    option.per_instance = 0;
+    `include "general/RISCV_coverage_standard_coverpoints.svh"
+
+    store_fault: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE) {
+        type_option.weight = 0;
+        bins access_fault = {STORE_AMO_ACCESS_FAULT} iff (
+            ins.current.trap && ins.current.mode == 2'b11 &&
+            get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_PMPCFG0)[4:0] == 5'b11001 &&
+            `ifdef UDB_REPORT_VA_IN_MTVAL_ON_STORE_AMO_ACCESS_FAULT
+                get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MTVAL) ==
+                    ins.prev.x_wdata[ins.current.insn[19:15]] + 2 * get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_VSTART)
+            `else
+                get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MTVAL) == 0
+            `endif
+        );
+    }
+
+    `include "general/RISCV_coverage_vstore_multi_fault.svh"
+endgroup
+`endif
+
 function void pmp_sample(int hart, int issue, ins_t ins);
   pmp_Sm_sample(hart, issue, ins);
+  `ifdef PMP_COVER_V
+    PMP_V_cg.sample(ins);
+  `endif
   `ifdef F_SUPPORTED
     pmp_F_sample(hart, issue, ins);
   `endif

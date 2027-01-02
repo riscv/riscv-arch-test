@@ -308,6 +308,7 @@ normative_rule_definitions:
     coverpoint:
       [
         "Sv_vm_permissions_cg/{cp_spage_nowrite_s_d,cp_spage_rwx_s_d_nowrite,cp_upage_umode_nowrite_u}",
+        "Sv_ExceptionsV_cg/cp_vstore_multi_fault",
       ]
 
   # The U bit indicates whether the page is accessible to user mode. U-mode software may
@@ -807,6 +808,7 @@ normative_rule_definitions:
         "Sv_vm_permissions_cg/cp_canonical_write_u",
         "Sv_vm_permissions_cg/cp_canonical_exec_s",
         "Sv_vm_permissions_cg/cp_canonical_exec_u",
+        "Sv_ExceptionsV_cg/cp_vstore_multi_fault",
       ]
 
   # The csr::[mxr] and csr::[sum] mechanisms only affect the interpretation of

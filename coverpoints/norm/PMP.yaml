@@ -82,6 +82,7 @@ normative_rule_definitions:
     coverpoint:
       [
         "PMP_F_cg/cp_cfg_W",
+        "PMP_V_cg/cp_vstore_multi_fault",
         "PMP_S_cg/{cp_cfg_W, cp_mprv_sw}",
         "PMP_Sm_cg/cp_cfg_W",
         "PMP_Zalrsc_cg/cp_cfg_RW",
@@ -350,6 +351,7 @@ normative_rule_definitions:
     # Representative coverpoints; also cp_cfg_X0_all, cp_cfg_A_{napot,tor,na4}_* and cp_priority_*
     coverpoint:
       [
+        "PMP_V_cg/cp_vstore_multi_fault",
         "PMP_S_cg/{cp_cfg_X, cp_cfg_R, cp_cfg_W}",
         "PMP_Sm_cg/{cp_cfg_X, cp_cfg_R, cp_cfg_W, cp_cfg_A_napot_all}",
         "PMP_U_cg/{cp_cfg_X, cp_cfg_R, cp_cfg_W}",
@@ -646,10 +648,16 @@ normative_rule_definitions:
 
   # PMP violations are always trapped precisely at the processor.
   - name: pmp_violation_precise_trap
+    # Representative coverpoints; also PMP_V_cg/cp_vstore_multi_fault checks vstart and mtval
     # PMPZaamo checks rd after every AMO, and a later AMO's return value shows any write by a
     # faulting one. The PMPSm, PMPS, PMPU, and PMPF store probes do not read memory back.
     # rd is checked after every AMO, and a later AMO's return value shows any write by a faulting one
-    coverpoint: ["PMP_Zaamo_cg/cp_cfg_RW", "PMP_Zaamo_cg/cp_cfg_RW"]
+    coverpoint:
+      [
+        "PMP_Zaamo_cg/cp_cfg_RW",
+        "PMP_Zaamo_cg/cp_cfg_RW",
+        "PMP_V_cg/cp_vstore_multi_fault",
+      ]
 
   # Up to 64 PMP entries are supported. Implementations may implement zero, 16, or
   # 64 PMP entries; the lowest-numbered PMP entries must be implemented first.
@@ -900,6 +908,13 @@ normative_rule_definitions:
         "PMP_Sv_cg/pmp0_PA_nowrite_u",
         "PMP_Sv_cg/pmp0_PA_noexec_u",
       ]
+
+  # If mtval is written with a nonzero value when a breakpoint, address-misaligned,
+  # access-fault, page-fault, or hardware-error exception occurs on an instruction
+  # fetch, load, or store, then mtval will contain the faulting virtual address.
+  # The trap signature records mtval.
+  - name: mtval_vaddr_wr_faulting_addr
+    coverpoint: ["PMP_V_cg/cp_vstore_multi_fault"]
 
   # If the Svadu extension is implemented, the menvcfg.ADUE field is writable.
   # PMP checks are also applied to page-table accesses for virtual-address translation,

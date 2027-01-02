@@ -125,8 +125,7 @@
     "vmidlen": 14,
     "pmp": {
       "grain": 1,
-      // Use the manual's limit. The RTL also decodes pmpaddr16..63 as read-only zero.
-      "count": 16,
+      "count": 64,
       "usable_count": 8,
       "tor_supported": true,
       "na4_supported": false,

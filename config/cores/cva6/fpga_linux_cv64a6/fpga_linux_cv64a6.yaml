@@ -397,11 +397,10 @@ params:
   MTVEC_ILLEGAL_WRITE_BEHAVIOR: custom
   # NrPMPEntries = 8, PMPNapotEn = 1, granularity 8 bytes (G=1), NA4 not supported.
   #   https://github.com/openhwfoundation/cva6/blob/main/config/target/fpga_linux_cv64a6/rtl_cfg_pkg.sv
-  # Follow the manual's limit of 16 PMP entries. The RTL decodes all 64 pmpaddr CSRs.
-  # Entries 8..63 read as zero in RTL, while Sail traps on accesses to 16..63.
-  #   https://github.com/openhwfoundation/cva6/blob/2b5dbdf/docs/01_cva6_user/PMP.rst#L27-L31
+  # All 64 entries' CSRs are implemented; entries 8..63 read as zero.
+  #   https://github.com/openhwfoundation/cva6/blob/2b5dbdf/docs/01_cva6_user/PMP.rst
   #   https://github.com/openhwfoundation/cva6/blob/2b5dbdf/core/csr_regfile.sv#L990-L1064
-  NUM_PMP_ENTRIES: 16
+  NUM_PMP_ENTRIES: 64
   NUM_USABLE_PMP_ENTRIES: 8
   PMP_GRANULARITY: 3
   PMP_NA4_SUPPORTED: false

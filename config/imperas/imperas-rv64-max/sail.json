@@ -210,7 +210,7 @@
       // "IllegalPriv_Ignore" – keep the previous field value if it is still a supported
       //                        mode. Fall back to lowest if the previous
       //                        value is not legal.
-      "illegal_privilege": "IllegalPriv_Lowest",
+      "illegal_privilege": "IllegalPriv_Ignore",
       // The configuration option determines how to handle the reserved behavior: Odd-numbered registers for RV32Zdinx.
       // "Zdinx_Fatal"  – raise a Sail exception, stopping execution.
       // "Zdinx_Illegal" – treat it as an illegal instruction.
@@ -454,7 +454,7 @@
         },
         "size": {
           "len": 64,
-          "value": "0x80000000"
+          "value": "0x10000000"
         },
         "attributes": {
           "mem_type": "MainMemory",
@@ -510,7 +510,7 @@
       // the reservation set.
       "invalidate_on_same_hart_store": false,
       // Whether xRET clears any outstanding LR reservation.
-      "invalidate_on_xret": false
+      "invalidate_on_xret": true
     },
     "interrupts": {
       "machine": {

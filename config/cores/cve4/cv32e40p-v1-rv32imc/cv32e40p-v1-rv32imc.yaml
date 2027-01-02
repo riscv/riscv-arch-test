@@ -53,7 +53,7 @@ params:
   REPORT_VA_IN_MTVAL_ON_STORE_AMO_ACCESS_FAULT: false # VERIFIED — control_status_registers.rst § "Machine Trap Value (mtval)": reads return 0 (RO hardwired)
   REPORT_VA_IN_MTVAL_ON_INSTRUCTION_ACCESS_FAULT: false # VERIFIED — control_status_registers.rst § "Machine Trap Value (mtval)": reads return 0 (RO hardwired)
   REPORT_ENCODING_IN_MTVAL_ON_ILLEGAL_INSTRUCTION: false # VERIFIED — control_status_registers.rst § "Machine Trap Value (mtval)": reads return 0 (RO hardwired)
-  MTVAL_WIDTH: 32 # 32-bit field, RO hardwired to 0 — all REPORT_* flags are false
+  MTVAL_WIDTH: 0 # mtval is read-only zero
 
   # Misaligned load/store support
   MISALIGNED_LDST: true # VERIFIED — load_store_unit.rst:56-58: "performed as two bus transactions in case that the data item crosses a word boundary"

@@ -103,7 +103,7 @@
       "amocas_odd_register": "AMOCAS_Illegal",
       "fcsr_rm": "Fcsr_RM_Illegal",
       "pmpcfg_write_only": "PMP_ClearPermissions",
-      "xenvcfg_cbie": "Xenvcfg_ClearPermissions",
+      "xenvcfg_cbie": "Xenvcfg_Ignore",
       "xtvec_mode": "Xtvec_Ignore",
       "illegal_privilege": "IllegalPriv_Ignore",
       "rv32zdinx_odd_register": "Zdinx_Illegal"
@@ -125,7 +125,7 @@
     "vmidlen": 14,
     "pmp": {
       "grain": 1,
-      "count": 16,
+      "count": 64,
       "usable_count": 8,
       "tor_supported": true,
       "na4_supported": false,
@@ -200,7 +200,7 @@
         },
         "size": {
           "len": 64,
-          "value": "0x40000000"
+          "value": "0x10000000"
         },
         "attributes": {
           "mem_type": "MainMemory",
@@ -244,8 +244,11 @@
     "cache_block_size_exp": 4,
     "reservation": {
       "reservation_set_size_exp": 3,
-      "require_exact_reservation_addr": false,
-      "invalidate_on_same_hart_store": false,
+      // SC requires the LR address, but HPDcache invalidates on any store to the same
+      // eight-byte block. Sail 0.17.1 uses one comparison for both, so a store at a
+      // different address in that block can leave the reservation valid in Sail.
+      "require_exact_reservation_addr": true,
+      "invalidate_on_same_hart_store": true,
       "invalidate_on_xret": false
     },
     "interrupts": {

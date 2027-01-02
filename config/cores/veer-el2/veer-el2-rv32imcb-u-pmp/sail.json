@@ -359,8 +359,10 @@
           "writable": true,
           "read_idempotent": false,
           "write_idempotent": false,
+          // RVMODEL_BOOT marks this region side-effect in mrac, where EL2 raises a misaligned exception.
+          //   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/d83591a0/design/lsu/el2_lsu_addrcheck.sv#L228-L229
           "misaligned_exceptions": {
-            "load_store": { "None": null },
+            "load_store": { "Some": "AlignmentException" },
             "vector": { "None": null },
             "amo": "AccessFault",
             "lrsc": "AccessFault"

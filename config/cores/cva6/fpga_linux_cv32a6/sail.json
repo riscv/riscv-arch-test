@@ -111,7 +111,8 @@
       "samo_guest_page_fault": false,
       "fetch_guest_page_fault": false,
       "software_breakpoint": true,
-      "hardware_breakpoint": false,
+      // Sail requires this xtval setting for Sstvala even though CV32A6 has no triggers.
+      "hardware_breakpoint": true,
       "load_address_misaligned": true,
       "load_access_fault": true,
       "load_page_fault": true,
@@ -129,7 +130,7 @@
       "amocas_odd_register": "AMOCAS_Illegal",
       "fcsr_rm": "Fcsr_RM_Illegal",
       "pmpcfg_write_only": "PMP_ClearPermissions",
-      "xenvcfg_cbie": "Xenvcfg_ClearPermissions",
+      "xenvcfg_cbie": "Xenvcfg_Ignore",
       "xtvec_mode": "Xtvec_Ignore",
       // WARL policy for an unsupported privilege encoding written to `mstatus.MPP`
       // (Reserved, or a mode the hart does not implement).
@@ -347,7 +348,7 @@
         },
         "size": {
           "len": 64,
-          "value": "0x40000000"
+          "value": "0x10000000"
         },
         "attributes": {
           "mem_type": "MainMemory",
@@ -384,8 +385,11 @@
     "cache_block_size_exp": 4,
     "reservation": {
       "reservation_set_size_exp": 3,
-      "require_exact_reservation_addr": false,
-      "invalidate_on_same_hart_store": false,
+      // SC requires the LR address, but HPDcache invalidates on any store to the same
+      // eight-byte block. Sail 0.17.1 uses one comparison for both, so a store at a
+      // different address in that block can leave the reservation valid in Sail.
+      "require_exact_reservation_addr": true,
+      "invalidate_on_same_hart_store": true,
       // Whether xRET clears any outstanding LR reservation.
       "invalidate_on_xret": false
     },
@@ -538,7 +542,7 @@
     "Shvsatpa": { "supported": false },
     "Shvstvala": { "supported": false },
     "Shvstvecd": { "supported": false },
-    "Sstvecd": { "supported": false },
+    "Sstvecd": { "supported": true },
     "Svukte": { "supported": false },
     "Zilx": { "supported": false },
     "Zibi": {
@@ -759,13 +763,13 @@
       "supported": false
     },
     "Ssccptr": {
-      "supported": false
+      "supported": true
     },
     "Sscofpmf": {
       "supported": false
     },
     "Sscounterenw": {
-      "supported": false
+      "supported": true
     },
     "Sstc": {
       "supported": false
@@ -773,10 +777,10 @@
     // Enabling Sstvala requires that the exceptions specified in the extension
     // have their appropriate settings under `base.xtval_nonzero`.
     "Sstvala": {
-      "supported": false
+      "supported": true
     },
     "Svade": {
-      "supported": false
+      "supported": true
     },
     "Svadu": {
       "supported": false

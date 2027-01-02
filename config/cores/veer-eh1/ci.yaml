@@ -11,6 +11,9 @@ exclude_extensions:
   # fence.tso is illegal: the decoder requires fm = 0
   # https://github.com/chipsalliance/Cores-VeeR-EH1/blob/d04b1c7a/design/dec/decode#L56
   - I-fence
+  # A write to minstreth still increments minstret, as in VeeR EL2
+  # (https://github.com/chipsalliance/Cores-VeeR-EL2/issues/711)
+  - Sm_mcsr_cntr
 
 apt_packages: "autoconf flex bison help2man libfl-dev ccache"
 install_script: ".github/scripts/install-veer-eh1.sh"

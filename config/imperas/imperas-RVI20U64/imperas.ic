@@ -12,3 +12,6 @@
 
 # Misaligned access (Zicclsm) is supported
 --override cpu*/unaligned=T
+
+# LR/SC reservation set is a doubleword
+--override cpu*/lr_sc_grain=8

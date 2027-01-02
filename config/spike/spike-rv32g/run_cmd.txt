@@ -1,1 +1,1 @@
-spike --instructions=100000000 {debug:-l --log-commits --log=__TRACEFILE__} --isa=rv32imafd_zicclsm_zicsr_zifencei_zicntr_zaamo_zalrsc
+spike --instructions=100000000 {debug:-l --log-commits --log=__TRACEFILE__} --pmpregions=0 --triggers=0 --isa=rv32imafd_zicclsm_zicsr_zifencei_zicntr_zaamo_zalrsc

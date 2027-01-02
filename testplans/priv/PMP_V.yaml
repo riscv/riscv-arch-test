@@ -9,7 +9,7 @@ coverpoints:
       - The trap signature records mcause, mepc, and mtval. vstart, vl, and the words on both sides of the boundary are checked.
   - name: cp_vstore_multi_fault
     goal: Verify precise trap reporting for an S-mode vector store with multiple faulting elements under PMP.
-    description: S-mode vsse16.v writes into a read-only NAPOT region. vstart must report the lowest-numbered faulting element, mtval must be the faulting virtual address (or zero when the configuration does not report addresses), and elements at or after the faulting element must not be written.
+    description: S-mode vsse16.v writes into a read-only NAPOT region. vstart must report the lowest-numbered faulting element, and mtval must be the faulting virtual address (or zero when the configuration does not report addresses). The V spec allows a store to have updated idempotent memory past the element that trapped; the guarantee that no later element is written holds here because every element at or after the faulting element targets the read-only region.
     expectation: Store/AMO access fault (mcause = 7); vstart = faulting element index; mtval = base + 2 * vstart (or 0 if not reported).
     bins: |-
       S-mode x vsse16 x access_fault x {element0, element2} x {vl4, vl25}

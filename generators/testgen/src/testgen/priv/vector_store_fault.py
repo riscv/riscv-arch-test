@@ -13,8 +13,8 @@ def multi_fault_stores(test_data: TestData, group: str, vl: int, addr: int, stri
     """Start at or four bytes before the read-only boundary in addr.
 
     Every element from the boundary onwards targets a distinct forbidden halfword.
-    The trap signature checks xepc, xcause and xtval. Capture vstart before the
-    next vector instruction can reset it.
+    The trap signature checks xepc, xcause and xtval. Read vstart and vl after
+    the trap, before the next vector instruction can reset vstart.
     """
     source = test_data.vec_regs.get_register(lmul=4)
     lines = [f"LI(x{stride}, 2)"]
@@ -25,16 +25,19 @@ def multi_fault_stores(test_data: TestData, group: str, vl: int, addr: int, stri
         lines.extend(
             [
                 f"vsetivli x{temp}, {vl}, e16, m4, tu, mu",
-                f"vmv.v.i v{source}, 7",
+                f"vid.v v{source}",
+                f"vadd.vi v{source}, v{source}, 1",
                 test_data.add_testcase(f"element{first}_vl{vl}", STORE_FAULT, group),
                 f"vsse16.v v{source}, (x{addr}), x{stride}",
                 write_sigupd(None, test_data, "vstart"),
                 "csrw vstart, zero",
-                write_sigupd(temp, test_data),  # actual vl returned by vsetivli
+                f"csrr x{temp}, vl",
+                write_sigupd(temp, test_data),
             ]
         )
-        # The writable prefix must contain the stored value. Every halfword in
-        # the read-only region must still be zero, including the last element.
+        # Element i stores i + 1, so the writable prefix must contain the
+        # stored values in element order. Every halfword in the read-only
+        # region must still be zero, including the last element.
         for offset in range(0, 2 * vl, 4):
             load = "lhu" if offset + 2 == 2 * vl else "lw"
             lines.extend([f"{load} x{temp}, {offset}(x{addr})", write_sigupd(temp, test_data)])

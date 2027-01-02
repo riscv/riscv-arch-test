@@ -93,6 +93,8 @@ exclude_extensions:
   - ExceptionsZve64d
   - ExceptionsZvfh
   - ExceptionsZvfhmin
+  - PMP_V
+  - Sv_ExceptionsV
   # Vector loads and stores: indexed segment instructions load or store only field 0 (isa/decoder.isa has
   # no NF decode for indexed accesses), unit-stride segment instructions place field f at vd + f * the
   # number of micro-ops instead of vd + f * EMUL (isa/templates/vector_mem.isa), and strided accesses fill

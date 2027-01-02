@@ -9,7 +9,7 @@ coverpoints:
       - The trap signature records scause, sepc, and stval. vstart, vl, and the words on both sides of the page boundary are checked.
   - name: cp_vstore_multi_fault
     goal: Verify precise trap reporting for an S-mode vector store with multiple faulting elements under virtual memory.
-    description: S-mode vsse16.v crosses from a writable page into a read-only page. vstart must report the lowest-numbered faulting element, stval must be the faulting virtual address (or zero when the configuration does not report addresses), and elements at or after the faulting element must not be written.
+    description: S-mode vsse16.v crosses from a writable page into a read-only page. vstart must report the lowest-numbered faulting element, and stval must be the faulting virtual address (or zero when the configuration does not report addresses). The V spec allows a store to have updated idempotent memory past the element that trapped; the guarantee that no later element is written holds here because every element at or after the faulting element targets the read-only page.
     expectation: Store/AMO page fault (scause = 15); vstart = faulting element index; stval = base + 2 * vstart (or 0 if not reported).
     bins: |-
       S-mode x vsse16 x page_fault x {element0, element2} x {vl4, vl25}

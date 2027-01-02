@@ -63,13 +63,15 @@ RVTEST_BEGIN
   LA(x8, readonly)
   LI(x6, 2)
   vsetivli x9, 25, e16, m4, tu, mu
-  vmv.v.i v28, 7
+  vid.v v28
+  vadd.vi v28, v28, 1
 PMP_V_cg_cp_vstore_multi_fault_element0_vl25:
   vsse16.v v28, (x8), x6
 # Run SIGUPD to see if vstart was correctly set. x2 is the signature ptr, x5
 # is the link ptr, and x4 is a temp reg.
   RVTEST_SIGUPD_VSTART(x2, x5, x4, PMP_V_cg_cp_vstore_multi_fault_element0_vl25, PMP_V_cg_cp_vstore_multi_fault_element0_vl25_str)
   csrw vstart, zero
+  csrr x9, vl
   # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x9, PMP_V_cg_cp_vstore_multi_fault_element0_vl25, PMP_V_cg_cp_vstore_multi_fault_element0_vl25_str)
   lw x9, 0(x8)
@@ -114,13 +116,15 @@ PMP_V_cg_cp_vstore_multi_fault_element0_vl25:
   addi x8, x8, -4
   sw zero, 0(x8)
   vsetivli x9, 25, e16, m4, tu, mu
-  vmv.v.i v28, 7
+  vid.v v28
+  vadd.vi v28, v28, 1
 PMP_V_cg_cp_vstore_multi_fault_element2_vl25:
   vsse16.v v28, (x8), x6
 # Run SIGUPD to see if vstart was correctly set. x2 is the signature ptr, x5
 # is the link ptr, and x4 is a temp reg.
   RVTEST_SIGUPD_VSTART(x2, x5, x4, PMP_V_cg_cp_vstore_multi_fault_element2_vl25, PMP_V_cg_cp_vstore_multi_fault_element2_vl25_str)
   csrw vstart, zero
+  csrr x9, vl
   # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x9, PMP_V_cg_cp_vstore_multi_fault_element2_vl25, PMP_V_cg_cp_vstore_multi_fault_element2_vl25_str)
   lw x9, 0(x8)

@@ -167,6 +167,9 @@
 `ifdef SVPBMT_COVERAGE
   `include "Svpbmt_coverage.svh"
 `endif
+`ifdef SVUKTE_COVERAGE
+  `include "Svukte_coverage.svh"
+`endif
 `ifdef SVVPTC_COVERAGE
   `include "Svvptc_coverage.svh"
 `endif

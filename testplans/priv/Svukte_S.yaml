@@ -1,0 +1,71 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# yaml-language-server: $schema=testplan.schema.json
+suite: Svukte_S
+description: |-
+  The suite boots to S-mode and delegates page faults to S-mode. It tests U-mode and S-mode loads, stores, and instruction fetches in each supported paging mode.
+  A high address has virtual address bit 63 set; a low address has it clear. The mapped cases use a leaf PTE that permits the access from the mode under test.
+coverpoints:
+  - name: |-
+      cp_svukte_qualified_exec_fault
+      cp_svukte_qualified_read_fault
+      cp_svukte_qualified_write_fault
+    goal: Reject qualified U-mode accesses to a high address
+    description: Set senvcfg.UKTE and access a high address through a permissive mapping from U-mode.
+    expectation: Fetch, load, and store raise instruction, load, and store/AMO page faults, respectively.
+    bins: Each access type x satp.MODE {Sv39, Sv48, Sv57} where supported
+    notes: The tests install a permissive mapping, but the crosses do not sample it. The crosses have the same predicates as the high, UKTE-set unmapped crosses below.
+  - name: |-
+      cp_unmapped_high_ukte_clear_i
+      cp_unmapped_high_ukte_clear_read
+      cp_unmapped_high_ukte_clear_write
+      cp_unmapped_high_ukte_set_i
+      cp_unmapped_high_ukte_set_read
+      cp_unmapped_high_ukte_set_write
+    goal: Check faults on an unmapped high address with UKTE clear and set
+    description: Access an unmapped high address from U-mode with senvcfg.UKTE clear, then set.
+    expectation: Each access raises the corresponding page fault with either UKTE value.
+    bins: Each access type x satp.MODE {Sv39, Sv48, Sv57} x UKTE {0, 1}
+    notes: The tests install an invalid PTE, but the crosses do not sample it. A qualified high-address access can fault before a page walk, so a single fault with UKTE set can hit both sets of crosses, regardless of the mapping.
+  - name: |-
+      cp_unmapped_low_ukte_clear_i
+      cp_unmapped_low_ukte_clear_read
+      cp_unmapped_low_ukte_clear_write
+      cp_unmapped_low_ukte_set_i
+      cp_unmapped_low_ukte_set_read
+      cp_unmapped_low_ukte_set_write
+    goal: Check ordinary translation faults on an unmapped low address
+    description: Access an unmapped low address from U-mode with senvcfg.UKTE clear, then set.
+    expectation: Each access raises the corresponding page fault because the address is unmapped, not because of UKTE.
+    bins: Each access type x satp.MODE {Sv39, Sv48, Sv57} x UKTE {0, 1}
+    notes: The tests install an invalid PTE, but the crosses do not sample it.
+  - name: |-
+      cp_not_svukte_qualified_disabled
+      cp_not_svukte_qualified_disabled_i
+    goal: Allow ordinary access to a high address when UKTE is clear
+    description: Clear senvcfg.UKTE and access a mapped high address from U-mode.
+    expectation: The load, store, and fetch succeed.
+    bins: Data access and fetch crosses for each supported satp.MODE
+  - name: |-
+      cp_not_svukte_qualified_addr
+      cp_not_svukte_qualified_addr_i
+      cp_not_svukte_qualified_addr_clear
+      cp_not_svukte_qualified_addr_clear_i
+    goal: Allow ordinary access to a low address regardless of UKTE
+    description: Access a mapped low address from U-mode with senvcfg.UKTE clear, then set.
+    expectation: The load, store, and fetch succeed with either UKTE value.
+    bins: Data access and fetch crosses for each supported satp.MODE and UKTE {0, 1}
+  - name: |-
+      cp_not_svukte_qualified_bare
+      cp_not_svukte_qualified_bare_i
+    goal: Check that Bare translation does not qualify an access
+    description: The crosses describe U-mode data accesses and fetches to a high address with senvcfg.UKTE set and satp.MODE = Bare.
+    expectation: Svukte does not cause a page fault; physical access checks still apply.
+    bins: Data access and fetch with satp.MODE = Bare
+    notes: The current generator emits no cases for these crosses.
+  - name: |-
+      cp_not_svukte_qualified_s
+      cp_not_svukte_qualified_s_i
+    goal: Check that effective S-mode accesses do not qualify
+    description: With senvcfg.UKTE set, access a high address from S-mode through a permissive supervisor mapping (PTE.U=0).
+    expectation: The load, store, and fetch succeed without a trap.
+    bins: Trap-free data access and fetch crosses with a permissive supervisor PTE for each supported satp.MODE
